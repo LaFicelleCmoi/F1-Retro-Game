@@ -36,8 +36,12 @@ abstract class BaseScreen(protected val game: F1Game) : ScreenAdapter() {
     /** Position du clic gauche dans le monde virtuel, ou null s'il n'y en a pas. */
     protected fun clickPosition(): Vector2? {
         if (!Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) return null
-        return viewport.unproject(Vector2(Gdx.input.x.toFloat(), Gdx.input.y.toFloat()))
+        return pointerPosition()
     }
+
+    /** Position de la souris dans le monde virtuel. */
+    protected fun pointerPosition(): Vector2 =
+        viewport.unproject(Vector2(Gdx.input.x.toFloat(), Gdx.input.y.toFloat()))
 
     /** Efface l'écran et prépare le dessin, en tenant compte de la luminosité. */
     protected fun clear(red: Float, green: Float, blue: Float) {
