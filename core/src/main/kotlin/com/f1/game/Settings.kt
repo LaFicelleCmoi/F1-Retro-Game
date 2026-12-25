@@ -3,7 +3,7 @@ package com.f1.game
 import com.badlogic.gdx.Input
 import com.badlogic.gdx.Preferences
 
-/** Réglages et meilleur score, enregistrés sur la machine à chaque modification. */
+/** Réglages, meilleur score, pièces et voitures débloquées, enregistrés sur la machine à chaque modification. */
 class Settings(private val prefs: Preferences) {
     var isFullscreen: Boolean
         get() = prefs.getBoolean("fullscreen", false)
@@ -28,6 +28,26 @@ class Settings(private val prefs: Preferences) {
     var highScore: Int
         get() = prefs.getInteger("highscore", 0)
         set(value) = save { putInteger("highscore", value) }
+
+    /** Cagnotte de pièces, gardée d'une course à l'autre. */
+    var coins: Int
+        get() = prefs.getInteger("coins", 0)
+        set(value) = save { putInteger("coins", value) }
+
+    fun isUnlocked(team: Team): Boolean = team.price == 0 || prefs.getBoolean(unlockKey(team), false)
+
+    /** Achète [team] si la cagnotte suffit. Renvoie vrai si la voiture est disponible. */
+    fun unlock(team: Team): Boolean {
+        if (isUnlocked(team)) return true
+        if (coins < team.price) return false
+        save {
+            putInteger("coins", coins - team.price)
+            putBoolean(unlockKey(team), true)
+        }
+        return true
+    }
+
+    private fun unlockKey(team: Team) = "unlocked_${team.name}"
 
     private inline fun save(change: Preferences.() -> Unit) {
         prefs.change()
