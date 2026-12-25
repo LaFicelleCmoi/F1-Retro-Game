@@ -45,9 +45,11 @@ abstract class BaseScreen(protected val game: F1Game) : ScreenAdapter() {
 
     /** Efface l'écran et prépare le dessin, en tenant compte de la luminosité. */
     protected fun clear(red: Float, green: Float, blue: Float) {
+        // libGDX étend la zone de dessin à toute la fenêtre quand sa taille change,
+        // par exemple en plein écran : sans ce rappel, l'image serait étirée.
+        viewport.apply()
         val brightness = settings.brightness
         ScreenUtils.clear(red * brightness, green * brightness, blue * brightness, 1f)
-        camera.update()
         batch.projectionMatrix = camera.combined
         batch.setColor(brightness, brightness, brightness, 1f)
     }
