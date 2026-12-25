@@ -4,11 +4,13 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.Rectangle
 import com.badlogic.gdx.math.Vector2
+import kotlin.math.roundToInt
 
 /** Panneaux, boutons et jauges communs à tous les écrans. [brightness] suit le réglage du joueur. */
 class PixelUi(
     private val shapes: ShapeRenderer,
     private val text: PixelText,
+    val view: VisibleArea,
     private val brightness: () -> Float,
 ) {
     fun rect(x: Float, y: Float, width: Float, height: Float, color: Color) {
@@ -47,14 +49,28 @@ class PixelUi(
 
     /** Bandeau en haut de l'écran. */
     fun topBand() {
-        rect(0f, BAND_BOTTOM, World.WIDTH, BAND_HEIGHT, Palette.PANEL)
-        kerb(0f, BAND_BOTTOM - 6f, World.WIDTH, 6f, 20)
+        rect(view.left, BAND_BOTTOM, view.width, BAND_HEIGHT, Palette.PANEL)
+        kerb(view.left, BAND_BOTTOM - 6f, view.width, 6f, (view.width / KERB_LENGTH).roundToInt())
+    }
+
+    /** Fond des menus : un damier discret, comme un drapeau d'arrivée. */
+    fun checkeredBackground() {
+        val columns = (view.width / CHECKER / 2).toInt() + 1
+        val rows = (World.HEIGHT / CHECKER).toInt()
+        for (row in 0..rows) for (column in -columns..columns) {
+            if ((row + column) % 2 == 0) {
+                rect(World.WIDTH / 2f + column * CHECKER - CHECKER / 2, row * CHECKER, CHECKER, CHECKER, CHECKER_COLOR)
+            }
+        }
     }
 
     companion object {
         const val BAND_HEIGHT = 58f
         const val BAND_BOTTOM = World.HEIGHT - BAND_HEIGHT
         private const val CAP_HEIGHT = 7f
+        private const val KERB_LENGTH = 24f
+        private const val CHECKER = 40f
+        private val CHECKER_COLOR = Color(0.105f, 0.105f, 0.165f, 1f)
         private val SHADOW = Color(0f, 0f, 0f, 0.25f)
     }
 }
