@@ -10,17 +10,15 @@ import kotlin.math.sin
 
 /** Affiche la course et transmet les touches à [GameWorld], qui applique les règles. */
 class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(game) {
-    private val shapes = ShapeRenderer()
     private val backdrop = RaceBackdrop(shapes)
-    private val pixelText = PixelText(batch)
     private val playerTexture = Texture(playerTeam.carTexture)
     private val rivalTexture = Texture(rivalTeam.carTexture)
     private val oilTexture = Texture("obstacle.png")
     private val smallCoinTexture = Texture("coin_small.png")
     private val largeCoinTexture = Texture("coin_large.png")
     private val shieldTexture = Texture("shield.png")
-    private val crashPanel = CrashPanel(batch, shapes, pixelText, largeCoinTexture)
-    private val hud = RaceHud(batch, shapes, pixelText, largeCoinTexture)
+    private val crashPanel = CrashPanel(batch, shapes, ui, text, largeCoinTexture)
+    private val hud = RaceHud(batch, ui, text, largeCoinTexture)
     private val debrisTexture = Texture("debris.png")
     private val tyreTexture = Texture("tyre.png")
     private val bossTexture = Texture("boss.png")
@@ -59,7 +57,6 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         if (world.state == GameWorld.State.CRASHED) saveCoins()
 
         clear(0.11f, 0.25f, 0.12f)
-        shapes.projectionMatrix = camera.combined
         backdrop.drawRoad(world.road, settings.brightness)
         drawRace()
         drawEffects()
@@ -151,15 +148,15 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         hud.drawContent(world, coins = settings.coins + world.coins - savedCoins)
         if (world.announcementTimer > 0f) {
             // Taille réduite si l'annonce est trop longue pour l'écran.
-            val scale = (World.WIDTH - 40) / pixelText.widthOf(world.announcement, 1f)
-            pixelText.centered(world.announcement, World.HEIGHT / 2f + 150, Palette.GOLD, scale.coerceAtMost(4f))
+            val scale = (World.WIDTH - 40) / text.widthOf(world.announcement, 1f)
+            text.centered(world.announcement, World.HEIGHT / 2f + 150, Palette.GOLD, scale.coerceAtMost(4f))
         }
         if (world.bonusTimer > 0f) {
             val rise = (GameWorld.BONUS_DURATION - world.bonusTimer) * 50
             val message = "DÉPASSEMENT RISQUÉ ! +${world.riskyBonus}"
-            val halfWidth = pixelText.widthOf(message, 2f) / 2
+            val halfWidth = text.widthOf(message, 2f) / 2
             val center = world.player.centerX.coerceIn(halfWidth + 10, World.WIDTH - halfWidth - 10)
-            pixelText.centered(message, world.player.y + 150 + rise, Palette.CYAN, 2f, center)
+            text.centered(message, world.player.y + 150 + rise, Palette.CYAN, 2f, center)
         }
         batch.end()
     }
@@ -178,8 +175,6 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
 
     override fun dispose() {
         super.dispose()
-        shapes.dispose()
-        pixelText.dispose()
         listOf(
             playerTexture, rivalTexture, oilTexture, smallCoinTexture, largeCoinTexture,
             shieldTexture, debrisTexture, tyreTexture, bossTexture, safetyCarTexture,
