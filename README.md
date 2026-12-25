@@ -1,33 +1,138 @@
-# 🏎️ F1 Retro Racer
+# F1 Retro Racer
 
-Bienvenue dans **F1 Retro Racer**, un jeu de course d'arcade 2D (Endless Runner) développé en Java avec le framework [libGDX](https://libgdx.com/).
+Jeu de course d'arcade 2D en vue de dessus, développé en Java avec [libGDX](https://libgdx.com/).
 
-Survivez le plus longtemps possible sur la piste, esquivez le trafic et les flaques d'huile, et prenez un maximum de risques pour faire exploser votre Highscore !
+Le principe : survivre le plus longtemps possible sur une piste sans fin, en esquivant le trafic et les flaques d'huile. Frôler un adversaire rapporte un bonus, le percuter met fin à la partie.
 
-## ✨ Fonctionnalités
-* **Risk vs Reward :** Frôlez les adversaires pour déclencher un "Dépassement Risqué" et gagner un bonus immédiat de 500 points !
-* **Séquence de Départ :** Une véritable animation de feux de départ (matrice 5x4) pour faire monter la pression avant la course.
-* **Menu de Sélection :** Choisissez votre écurie (Alpine, McLaren, Ferrari, Red Bull) et l'apparence de vos rivaux.
-* **Responsive Design :** L'affichage s'adapte parfaitement à n'importe quelle taille de fenêtre grâce à un système de Caméra/Viewport virtuel (480x800).
-* **Highscore Persistant :** Votre meilleur score est sauvegardé localement entre chaque partie.
+![Java](https://img.shields.io/badge/Java-17-orange)
+![libGDX](https://img.shields.io/badge/libGDX-1.14.0-red)
+![Gradle](https://img.shields.io/badge/Gradle-8.14.3-02303A)
 
-## 🎮 Contrôles
-* **Flèches Gauche / Droite (ou Q / D)** : Se déplacer latéralement sur la piste.
-* **Flèche Haut (ou Z)** : Activer le mode "Boost" (Double la vitesse de la voiture et l'augmentation du score).
-* **Espace / Entrée** : Valider dans le menu principal.
-* **R** : Rejouer rapidement après un crash.
-* **Echap / Retour** : Quitter la course et revenir au menu principal.
+<p align="center">
+  <img src="assets/card_alpine.png" alt="Carte de l'écurie Alpine" width="200">
+  <img src="assets/card_mclaren.png" alt="Carte de l'écurie McLaren" width="200">
+  <img src="assets/card_ferrari.png" alt="Carte de l'écurie Ferrari" width="200">
+  <img src="assets/card_redbull.png" alt="Carte de l'écurie Red Bull" width="200">
+</p>
 
-## 🚀 Comment lancer le jeu (Mode Développeur)
-Assurez-vous d'avoir le JDK 17 (Java) installé sur votre machine. Depuis le terminal, à la racine du projet, lancez :
+## Sommaire
+
+- [Fonctionnalités](#fonctionnalités)
+- [Démarrage rapide](#démarrage-rapide)
+- [Commandes de jeu](#commandes-de-jeu)
+- [Règles et score](#règles-et-score)
+- [Générer un exécutable](#générer-un-exécutable)
+- [Tests](#tests)
+- [Structure du projet](#structure-du-projet)
+- [Problèmes connus](#problèmes-connus)
+
+## Fonctionnalités
+
+- **Quatre écuries** : Alpine, McLaren, Ferrari et Red Bull, pour le joueur comme pour les adversaires.
+- **Dépassement risqué** : un bonus de 500 points pour chaque adversaire frôlé.
+- **Boost** : la piste défile deux fois plus vite et le score augmente d'autant.
+- **Procédure de départ** : cinq feux rouges, puis le feu vert.
+- **Options** : plein écran, luminosité et touches de course configurables.
+- **Affichage adaptatif** : le jeu conserve ses proportions (480 × 800) quelle que soit la taille de la fenêtre.
+- **Meilleur score** : conservé d'une partie à l'autre.
+
+## Démarrage rapide
+
+**Prérequis :** un JDK 17. Gradle est fourni avec le projet.
+
 ```bash
+git clone https://github.com/LaFicelleCmoi/F1-Retro-Game.git
+cd F1-Retro-Game
 ./gradlew lwjgl3:run
 ```
-## Générer l'exécutable (.jar)
-Pour compiler le jeu en une version autonome et jouable par n'importe qui (Fat JAR) :
-``` bash
-./gradlew lwjgl3:jar
+
+## Commandes de jeu
+
+### Menu principal
+
+| Action | Clavier | Souris |
+|---|---|---|
+| Choisir sa voiture | `←` / `→` | Clic sur les flèches |
+| Choisir l'adversaire | `↑` / `↓` | Clic sur la carte adverse |
+| Ouvrir les options | `O` | Clic sur « Options » |
+| Lancer la course | `Espace` ou `Entrée` | Clic sur « Confirm » |
+
+### En course
+
+| Action | Touche par défaut | Configurable |
+|---|---|---|
+| Aller à gauche | `←` | Oui |
+| Aller à droite | `→` | Oui |
+| Activer le boost | `↑` (maintenir) | Oui |
+
+### Après un accident
+
+| Action | Touche |
+|---|---|
+| Rejouer | `R` |
+| Revenir au menu | `Échap` ou `Retour arrière` |
+
+## Règles et score
+
+| Événement | Effet |
+|---|---|
+| Conduite normale | +4 points par seconde |
+| Conduite avec boost | +8 points par seconde |
+| Dépassement risqué (moins de 85 unités d'écart horizontal) | +500 points |
+| Collision avec une voiture ou une flaque d'huile | Fin de la partie |
+
+Les intentions de conception sont décrites dans le [Game Design Document](GDD.md).
+
+## Générer un exécutable
+
+| Commande | Résultat |
+|---|---|
+| `./gradlew lwjgl3:jar` | JAR multiplateforme |
+| `./gradlew lwjgl3:jarMac` | JAR allégé pour macOS |
+| `./gradlew lwjgl3:jarWin` | JAR allégé pour Windows |
+| `./gradlew lwjgl3:jarLinux` | JAR allégé pour Linux |
+
+Les fichiers sont créés dans `lwjgl3/build/libs/`.
+
+Pour lancer le jeu :
+
+```bash
+java -jar lwjgl3/build/libs/my-f1-game-1.0.0.jar
 ```
-Le fichier exécutable généré se trouvera dans le dossier lwjgl3/build/libs/. Vous pourrez le lancer avec la commande java -jar <nom_du_fichier>.jar.
 
+Pour un JAR allégé, le nom du fichier se termine par `-mac`, `-win` ou `-linux`.
 
+## Tests
+
+Les tests unitaires utilisent JUnit 5 et Mockito :
+
+```bash
+./gradlew core:test
+```
+
+## Structure du projet
+
+```text
+F1-Retro-Game/
+├── assets/     Images du jeu
+├── core/       Logique du jeu, écrans et tests unitaires
+├── lwjgl3/     Lanceur pour ordinateur (Windows, macOS, Linux)
+└── GDD.md      Game Design Document
+```
+
+Principales classes de `core` :
+
+| Classe | Rôle |
+|---|---|
+| `F1Game` | Point d'entrée, ouvre le menu principal |
+| `MainMenuScreen` | Choix des voitures |
+| `OptionsScreen` | Affichage et touches |
+| `GameScreen` | Déroulement de la course, score et rendu |
+| `Entity`, `Vehicle` | Bases communes : position, taille et zone de collision |
+| `PlayerF1`, `RivalCar`, `Obstacle` | Éléments présents sur la piste |
+
+## Problèmes connus
+
+| Problème | Solution |
+|---|---|
+| Le mode plein écran n'est pas réappliqué au démarrage | Le réactiver depuis les options |
