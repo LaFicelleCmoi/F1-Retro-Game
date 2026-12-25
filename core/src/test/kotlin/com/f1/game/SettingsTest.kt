@@ -31,6 +31,32 @@ class SettingsTest {
     }
 
     @Test
+    fun `les dernieres voitures choisies sont gardees`() {
+        val prefs = memoryPreferences()
+        assertEquals(Team.ALPINE, Settings(prefs).playerTeam)
+        assertEquals(Team.MCLAREN, Settings(prefs).rivalTeam)
+
+        Settings(prefs).apply {
+            playerTeam = Team.FERRARI
+            rivalTeam = Team.CADILLAC
+        }
+
+        assertEquals(Team.FERRARI, Settings(prefs).playerTeam)
+        assertEquals(Team.CADILLAC, Settings(prefs).rivalTeam)
+    }
+
+    @Test
+    fun `une voiture verrouillee ou inconnue est remplacee par l'Alpine`() {
+        val prefs = memoryPreferences()
+
+        Settings(prefs).playerTeam = Team.MERCEDES
+        assertEquals(Team.ALPINE, Settings(prefs).playerTeam)
+
+        prefs.putString("playerTeam", "ECURIE_DISPARUE")
+        assertEquals(Team.ALPINE, Settings(prefs).playerTeam)
+    }
+
+    @Test
     fun `une voiture se debloque une seule fois avec assez de pieces`() {
         val prefs = memoryPreferences()
         val settings = Settings(prefs)
