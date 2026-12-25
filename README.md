@@ -40,13 +40,13 @@ Le principe : survivre le plus longtemps possible sur une piste sans fin, en esq
 - **Dépassement risqué** : un bonus de 500 points pour chaque adversaire frôlé.
 - **Pièces et déblocage** : les pièces ramassées servent à débloquer 7 des 11 voitures.
 - **Bouclier** : il absorbe un choc, puis disparaît.
-- **Virages** : la piste serpente, et rouler dans l'herbe ralentit la voiture.
+- **Virages** : la piste serpente entre deux barrières, et rouler dans l'herbe ralentit la voiture.
 - **Événements aléatoires** : pluie, nuit, voiture de sécurité, pluie de pièces, embouteillage et débris.
 - **Boss évolutif** : il revient plus fort à chaque fois.
 - **Boost** : la piste défile deux fois plus vite et le score augmente d'autant.
 - **Procédure de départ** : cinq feux rouges, puis le feu vert.
 - **Options** : plein écran, luminosité et touches de course configurables.
-- **Affichage adaptatif** : le jeu conserve ses proportions (480 × 800) quelle que soit la taille de la fenêtre.
+- **Affichage adaptatif** : le jeu conserve ses proportions et montre plus de décor quand la fenêtre est large.
 - **Meilleur score** : conservé d'une partie à l'autre.
 
 ## Démarrage rapide
@@ -119,7 +119,7 @@ Un événement se déclenche toutes les 20 à 30 secondes, jamais pendant un bos
 | Événement | Durée | Effet |
 |---|---|---|
 | Pluie | 10 s | La voiture glisse, les flaques d'huile sont plus fréquentes |
-| Nuit | 10 s | Seuls les phares éclairent la piste |
+| Nuit | 10 s | Piste sombre, éclairée par les phares et quelques lampadaires |
 | Voiture de sécurité | 8 s | Course ralentie, sans boost ni dépassement risqué |
 | Pluie de pièces | 6 s | Beaucoup de pièces, peu de trafic |
 | Embouteillage | 8 s | Trafic dense, dépassements risqués doublés |
@@ -154,7 +154,7 @@ Les fichiers sont créés dans `lwjgl3/build/libs/`.
 Pour lancer le jeu :
 
 ```bash
-java -jar lwjgl3/build/libs/my-f1-game-1.2.3.jar
+java -jar lwjgl3/build/libs/my-f1-game-1.2.4.jar
 ```
 
 Pour un JAR allégé, le nom du fichier se termine par `-mac`, `-win` ou `-linux`.
@@ -188,6 +188,7 @@ Principales classes de `core` :
 | `EventDirector` | Événements aléatoires (`RandomEvent.kt`) |
 | `Boss` | Déplacements et attaques du boss |
 | `GameScreen`, `RaceBackdrop` | Affichage de la course et lecture des touches |
+| `Scenery`, `NightLights` | Décor au bord de la piste et éclairage de nuit |
 | `RaceHud`, `StartGantry`, `CrashPanel` | Bandeau de score, feux de départ et panneau de fin de course |
 | `PixelText`, `PixelUi` | Police pixel, boutons, panneaux et jauges |
 | `MainMenuScreen` | Choix des voitures |
