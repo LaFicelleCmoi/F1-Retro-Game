@@ -78,6 +78,7 @@ class OptionsScreen(game: F1Game) : BaseScreen(game) {
     }
 
     private fun drawPanels(pointer: Vector2) {
+        ui.checkeredBackground()
         ui.topBand()
 
         ui.box(DISPLAY_PANEL, Palette.BORDER, Palette.PANEL)
