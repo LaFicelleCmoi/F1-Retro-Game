@@ -19,16 +19,11 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
     private val shieldTexture = Texture("shield.png")
     private val crashPanel = CrashPanel(batch, shapes, ui, text, largeCoinTexture)
     private val hud = RaceHud(batch, ui, text, largeCoinTexture)
+    private val gantry = StartGantry(ui, text)
     private val debrisTexture = Texture("debris.png")
     private val tyreTexture = Texture("tyre.png")
     private val bossTexture = Texture("boss.png")
     private val safetyCarTexture = Texture("safety_car.png")
-
-    /** Une image par phase de départ, de l'extinction au feu vert. */
-    private val startLights = listOf(
-        "gantry_empty.png", "start_1.png", "start_2.png", "start_3.png",
-        "start_4.png", "start_5.png", "start_go.png",
-    ).map { Texture(it) }
 
     private val world = GameWorld(settings.highScore, onNewHighScore = { settings.highScore = it })
 
@@ -94,9 +89,6 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         drawPlayer()
         world.tyres.forEach { draw(it, tyreTexture) }
         world.boss?.let { draw(it, bossTexture) }
-        if (world.isGantryVisible) {
-            batch.draw(startLights[world.startPhase], CENTER_X - 200, world.gantryY, 400f, 150f)
-        }
         batch.end()
     }
 
@@ -138,6 +130,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
                 shapes.rect(boss.x, 0f, boss.width, boss.y)
             }
         }
+        gantry.drawShapes(world)
         if (world.state != GameWorld.State.CRASHED) hud.drawShapes(world)
         shapes.end()
         Gdx.gl.glDisable(GL20.GL_BLEND)
@@ -145,6 +138,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
 
     private fun drawTexts() {
         batch.begin()
+        gantry.drawContent(world)
         hud.drawContent(world, coins = settings.coins + world.coins - savedCoins)
         if (world.announcementTimer > 0f) {
             // Taille réduite si l'annonce est trop longue pour l'écran.
@@ -179,11 +173,9 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
             playerTexture, rivalTexture, oilTexture, smallCoinTexture, largeCoinTexture,
             shieldTexture, debrisTexture, tyreTexture, bossTexture, safetyCarTexture,
         ).forEach(Texture::dispose)
-        startLights.forEach(Texture::dispose)
     }
 
     private companion object {
-        const val CENTER_X = World.WIDTH / 2f
         const val MAX_STEP = 0.05f
     }
 }
