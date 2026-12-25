@@ -14,6 +14,13 @@ Le principe : survivre le plus longtemps possible sur une piste sans fin, en esq
   <img src="assets/card_mclaren.png" alt="Carte de l'écurie McLaren" width="200">
   <img src="assets/card_ferrari.png" alt="Carte de l'écurie Ferrari" width="200">
   <img src="assets/card_redbull.png" alt="Carte de l'écurie Red Bull" width="200">
+  <img src="assets/card_mercedes.png" alt="Carte de l'écurie Mercedes" width="200">
+  <img src="assets/card_aston_martin.png" alt="Carte de l'écurie Aston Martin" width="200">
+  <img src="assets/card_williams.png" alt="Carte de l'écurie Williams" width="200">
+  <img src="assets/card_racing_bulls.png" alt="Carte de l'écurie Racing Bulls" width="200">
+  <img src="assets/card_haas.png" alt="Carte de l'écurie Haas" width="200">
+  <img src="assets/card_audi.png" alt="Carte de l'écurie Audi" width="200">
+  <img src="assets/card_cadillac.png" alt="Carte de l'écurie Cadillac" width="200">
 </p>
 
 ## Sommaire
@@ -29,7 +36,7 @@ Le principe : survivre le plus longtemps possible sur une piste sans fin, en esq
 
 ## Fonctionnalités
 
-- **Quatre écuries** : Alpine, McLaren, Ferrari et Red Bull, pour le joueur comme pour les adversaires.
+- **Les 11 écuries de la grille 2027** : Alpine, Aston Martin, Audi, Cadillac, Ferrari, Haas, McLaren, Mercedes, Racing Bulls, Red Bull et Williams, pour le joueur comme pour les adversaires.
 - **Dépassement risqué** : un bonus de 500 points pour chaque adversaire frôlé.
 - **Boost** : la piste défile deux fois plus vite et le score augmente d'autant.
 - **Procédure de départ** : cinq feux rouges, puis le feu vert.
