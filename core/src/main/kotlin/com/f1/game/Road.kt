@@ -60,6 +60,9 @@ class Road(private val random: Random = Random.Default) {
     companion object {
         const val HALF_WIDTH = 170f
         const val MAX_OFFSET = 60f
+
+        /** Distance entre le centre de la piste et les barrières. */
+        const val BARRIER = 232f
         private const val START_STRAIGHT = 1200f
         private const val MIN_LENGTH = 650f
         private const val MAX_LENGTH = 1000f
