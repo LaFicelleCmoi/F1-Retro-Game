@@ -39,7 +39,9 @@ Le joueur reste en bas de l'écran et doit esquiver tout ce qui arrive d'en haut
 
 Le score augmente continuellement en fonction de la distance parcourue et de la vitesse (le mode Boost fait monter le score plus vite).
 
-Collision = Game Over immédiat.
+Collision = Game Over immédiat, sauf avec un bouclier, qui absorbe un seul choc.
+
+La piste tourne. Rouler dans l'herbe divise la vitesse par deux.
 
 1. Mécanique Avancée : "Risk vs Reward" (Dépassement Risqué)
 
@@ -57,7 +59,15 @@ Le Joueur : Choix entre plusieurs écuries au menu principal (les 11 de la grill
 
 Adversaires (Rival Cars) : Voitures générées aléatoirement qui descendent à une vitesse inférieure à celle du joueur.
 
-Obstacles (Flaques d'huile) : Objets statiques sur la route. Si le joueur roule dessus, c'est le crash.
+Obstacles (Flaques d'huile) : Objets statiques sur la route. Si le joueur roule dessus, il perd le contrôle pendant une seconde.
+
+Pièces : petites (+5) et grandes (+10). Elles débloquent les voitures au menu.
+
+Bouclier : bonus à ramasser, perdu au premier choc.
+
+Événements aléatoires : pluie, nuit, voiture de sécurité, pluie de pièces, embouteillage, débris.
+
+Boss évolutif : une F1 noire à laquelle il faut survivre 15 secondes. À chaque retour, il gagne une attaque (huile, charge, pneus), puis de la vitesse.
 
 1. Interface et Expérience Utilisateur (UI/UX)
 
