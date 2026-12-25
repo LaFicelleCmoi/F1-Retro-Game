@@ -56,7 +56,7 @@ class CrashPanel(
 
     private fun drawShapes(result: CrashResult, pointer: Vector2, progress: Float, slide: Float) {
         shapes.setColor(0f, 0f, 0f, 0.65f * progress)
-        shapes.rect(0f, 0f, World.WIDTH, World.HEIGHT)
+        shapes.rect(ui.view.left, 0f, ui.view.width, World.HEIGHT)
 
         ui.box(PANEL, Palette.BORDER, Palette.PANEL, slide)
         ui.kerb(PANEL.x, PANEL.y + PANEL.height - 12 + slide, PANEL.width, 12f, 16)
