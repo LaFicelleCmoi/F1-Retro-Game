@@ -236,7 +236,7 @@ class GameWorld(
         private const val PLAYER_START_Y = 50f
 
         /** Juste sous le bandeau de score, pour que tous les feux soient visibles. */
-        private const val GANTRY_START_Y = World.HEIGHT - 214f
+        private const val GANTRY_START_Y = World.HEIGHT - 224f
         private const val OFF_SCREEN_GANTRY_Y = -200f
     }
 }
