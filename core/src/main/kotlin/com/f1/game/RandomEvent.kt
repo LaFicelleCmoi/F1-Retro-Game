@@ -6,10 +6,10 @@ import kotlin.random.Random
 enum class RandomEvent(val label: String, val duration: Float) {
     RAIN("PLUIE", 10f),
     NIGHT("NUIT", 10f),
-    SAFETY_CAR("VOITURE DE SECURITE", 8f),
-    COIN_SHOWER("PLUIE DE PIECES", 6f),
+    SAFETY_CAR("VOITURE DE SÉCURITÉ", 8f),
+    COIN_SHOWER("PLUIE DE PIÈCES", 6f),
     TRAFFIC_JAM("EMBOUTEILLAGE", 8f),
-    DEBRIS("DEBRIS SUR LA PISTE", 8f),
+    DEBRIS("DÉBRIS SUR LA PISTE", 8f),
 }
 
 /** Déclenche un événement toutes les 20 à 30 secondes, jamais deux fois le même de suite. */
