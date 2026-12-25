@@ -6,7 +6,7 @@ Titre du jeu : F1 Retro Racer
 
 Genre : Endless Runner / Course d'Arcade 2D
 
-Plateforme : PC (Desktop - Java/libGDX)
+Plateforme : PC (Desktop - Kotlin/libGDX)
 
 Public cible : Joueurs occasionnels, fans de retro-gaming et de Formule 1.
 
