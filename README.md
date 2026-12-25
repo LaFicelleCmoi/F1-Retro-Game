@@ -154,7 +154,7 @@ Les fichiers sont créés dans `lwjgl3/build/libs/`.
 Pour lancer le jeu :
 
 ```bash
-java -jar lwjgl3/build/libs/my-f1-game-1.2.2.jar
+java -jar lwjgl3/build/libs/my-f1-game-1.2.3.jar
 ```
 
 Pour un JAR allégé, le nom du fichier se termine par `-mac`, `-win` ou `-linux`.
@@ -188,12 +188,12 @@ Principales classes de `core` :
 | `EventDirector` | Événements aléatoires (`RandomEvent.kt`) |
 | `Boss` | Déplacements et attaques du boss |
 | `GameScreen`, `RaceBackdrop` | Affichage de la course et lecture des touches |
-| `RaceHud`, `CrashPanel` | Bandeau de score et panneau de fin de course |
+| `RaceHud`, `StartGantry`, `CrashPanel` | Bandeau de score, feux de départ et panneau de fin de course |
 | `PixelText`, `PixelUi` | Police pixel, boutons, panneaux et jauges |
 | `MainMenuScreen` | Choix des voitures |
 | `OptionsScreen` | Affichage et touches |
 | `BaseScreen` | Outils communs aux écrans : caméra, texte, souris |
-| `Settings` | Réglages, meilleur score, pièces et voitures débloquées |
+| `Settings` | Réglages, meilleur score, pièces, voitures débloquées et choisies |
 | `Team` | Écuries, images et prix |
 | `PlayerF1` | Conduite du joueur, dérapage et bouclier |
 | `RivalCar`, `Coin`, `OilSlick`… | Éléments présents sur la piste (`Entities.kt`) |
