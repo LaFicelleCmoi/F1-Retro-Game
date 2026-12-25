@@ -168,7 +168,7 @@ class GameWorld(
         current.update(delta, player.centerX, road, bossAttacks)
         if (!wasLeaving && current.state == Boss.State.LEAVING) {
             coins += current.reward
-            announce("BOSS VAINCU ! +${current.reward} PIECES")
+            announce("BOSS VAINCU ! +${current.reward} PIÈCES")
         }
         if (current.state == Boss.State.GONE) boss = null
     }
@@ -234,7 +234,9 @@ class GameWorld(
         private const val LIGHT_INTERVAL = 0.8f
         private const val PLAYER_START_X = (World.WIDTH - CAR_WIDTH) / 2f
         private const val PLAYER_START_Y = 50f
-        private const val GANTRY_START_Y = World.HEIGHT - 150f
+
+        /** Juste sous le bandeau de score, pour que tous les feux soient visibles. */
+        private const val GANTRY_START_Y = World.HEIGHT - 214f
         private const val OFF_SCREEN_GANTRY_Y = -200f
     }
 }
