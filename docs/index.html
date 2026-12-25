@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F1 Retro Racer : télécharger le jeu</title>
+<meta name="description" content="Jeu de course 2D gratuit pour Mac, Windows et Linux. Téléchargez, décompressez, jouez.">
+<meta property="og:title" content="F1 Retro Racer">
+<meta property="og:description" content="Jeu de course 2D gratuit pour Mac, Windows et Linux.">
+<meta property="og:type" content="website">
+<link rel="icon" href="images/icone.png">
+<style>
+:root {
+  --ciel: #ccd1d8;
+  --asphalte: #26263a;
+  --trait: #f4f5f7;
+  --or: #ffc21a;
+  --vibreur: #d3202c;
+  --encre: #1b1b2c;
+  --titre: Impact, Haettenschweiler, "Arial Narrow Bold", "Liberation Sans Narrow", sans-serif;
+  --texte: "Avenir Next", "Segoe UI", Ubuntu, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--asphalte); color: var(--trait); font: 1.0625rem/1.55 var(--texte); }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
+h1, h2, h3 { font-family: var(--titre); font-weight: 400; line-height: 1.05; }
+h2 { font-size: clamp(2rem, 5vw, 2.9rem); }
+h3 { font-size: 1.6rem; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+.cadre { width: min(100% - 2.5rem, 60rem); margin-inline: auto; }
+
+.accueil { background: var(--ciel); color: var(--encre); padding-top: clamp(2rem, 6vw, 4rem); }
+.accueil h1 { font-size: clamp(2.6rem, 13vw, 8rem); transform: skewX(-8deg); transform-origin: left bottom; }
+.accueil p { max-width: 34rem; margin-top: 1rem; font-size: 1.2rem; }
+.portique { position: relative; height: clamp(9rem, 37vw, 22rem); margin: 1.5rem 0 -1px; overflow: hidden;
+  background: linear-gradient(var(--ciel) 72%, var(--asphalte) 72%); }
+.portique img { position: absolute; left: 50%; top: -1%; width: min(100%, 58rem); height: 102%; transform: translateX(-50%); visibility: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 1%, #000 7% 93%, transparent 99%); mask-image: linear-gradient(90deg, transparent 1%, #000 7% 93%, transparent 99%); }
+.portique img.visible { visibility: visible; }
+
+.piste { padding-block: 2.5rem 8.5rem; background: linear-gradient(var(--trait) 50%, transparent 50%) center top / 8px 88px repeat-y; }
+.principal { text-align: center; background: var(--asphalte); padding-block: 1.2rem 2rem; }
+.bouton { display: inline-block; background: var(--or); color: var(--encre); font-weight: 700; text-decoration: none; border-radius: 4px; padding: .8rem 1.4rem; }
+.bouton:hover { background: #ffd45c; }
+.principal p { margin-top: .8rem; }
+
+.grille { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 5rem; margin-top: 2.5rem; }
+.place { display: flex; gap: 1.5rem; align-items: center; }
+.place:nth-child(even) { transform: translateY(4.5rem); }
+.marquage { flex: none; width: 6.5rem; height: 11rem; border: 5px solid var(--trait); border-bottom: 0; display: grid; place-items: end center; }
+.marquage img { height: 10rem; width: auto; transition: transform .35s ease-out; }
+.place:hover .marquage img, .place:focus-within .marquage img { transform: translateY(-1rem); }
+.place p { margin: .3rem 0 .9rem; }
+
+.vibreur { height: 18px; background: repeating-linear-gradient(90deg, var(--vibreur) 0 48px, var(--trait) 48px 96px); }
+.notice { background: var(--trait); color: var(--encre); padding-block: 4rem; }
+.notice > .cadre { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem 4rem; align-items: start; }
+.notice h2 + * { margin-top: 1.5rem; }
+details { border-top: 2px solid var(--encre); }
+details:last-of-type { border-bottom: 2px solid var(--encre); }
+summary { cursor: pointer; padding: .9rem 0; font-weight: 700; font-size: 1.15rem; }
+details ol { padding: 0 0 1.4rem 1.4rem; }
+details li + li { margin-top: .55rem; }
+code { font-size: .95em; background: #dfe2e8; padding: .1em .35em; border-radius: 3px; overflow-wrap: anywhere; }
+.capture { display: block; width: 100%; height: auto; }
+figure { margin: 0; grid-row: span 2; }
+figcaption { margin-top: .6rem; font-size: .95rem; }
+.touches { display: grid; grid-template-columns: auto 1fr; gap: .7rem 1.4rem; align-items: center; }
+.touches dt { display: flex; gap: .4rem; }
+kbd { font: 700 1rem var(--texte); min-width: 2.4rem; text-align: center; padding: .25rem .6rem; border: 2px solid var(--encre); border-bottom-width: 5px; border-radius: 5px; background: #fff; }
+
+footer { padding-block: 2.5rem; font-size: .97rem; }
+footer p + p { margin-top: .7rem; }
+
+@media (max-width: 46rem) {
+  .grille { grid-template-columns: 1fr; gap: 2rem; }
+  .place:nth-child(even) { transform: none; }
+  .piste { padding-bottom: 3rem; background: none; }
+  .notice > .cadre { grid-template-columns: minmax(0, 1fr); }
+  figure { max-width: 17rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquage img { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="accueil">
+  <div class="cadre">
+    <h1>F1 Retro Racer</h1>
+    <p>Un jeu de course 2D gratuit pour Mac, Windows et Linux. Esquivez le trafic, frôlez les adversaires et battez votre record.</p>
+  </div>
+  <div class="portique" id="portique" role="img" aria-label="Portique de départ du jeu, feux au vert">
+    <img src="images/depart-6.jpg" alt="" class="visible">
+  </div>
+</header>
+
+<main>
+  <section class="piste" id="telecharger" aria-labelledby="titre-telecharger">
+    <div class="cadre">
+      <div class="principal">
+        <h2 id="titre-telecharger">Choisissez votre version</h2>
+        <p id="conseil">Rien d'autre à installer : tout est inclus dans le fichier.</p>
+      </div>
+      <ul class="grille">
+        <li class="place" data-systeme="mac">
+          <div class="marquage"><img src="images/alpine.png" alt=""></div>
+          <div>
+            <h3>Mac, puce Apple</h3>
+            <p>M1 et suivants, 61 Mo</p>
+            <a class="bouton" href="https://github.com/LaFicelleCmoi/F1-Retro-Game/releases/latest/download/F1-Retro-Racer-mac-apple-silicon.zip" aria-label="Télécharger pour Mac avec puce Apple">Télécharger</a>
+          </div>
+        </li>
+        <li class="place" data-systeme="windows">
+          <div class="marquage"><img src="images/ferrari.png" alt=""></div>
+          <div>
+            <h3>Windows</h3>
+            <p>64 bits, 62 Mo</p>
+            <a class="bouton" href="https://github.com/LaFicelleCmoi/F1-Retro-Game/releases/latest/download/F1-Retro-Racer-windows.zip" aria-label="Télécharger pour Windows">Télécharger</a>
+          </div>
+        </li>
+        <li class="place">
+          <div class="marquage"><img src="images/redbull.png" alt=""></div>
+          <div>
+            <h3>Mac Intel</h3>
+            <p>Modèles avant les puces M, 62 Mo</p>
+            <a class="bouton" href="https://github.com/LaFicelleCmoi/F1-Retro-Game/releases/latest/download/F1-Retro-Racer-mac-intel.zip" aria-label="Télécharger pour Mac Intel">Télécharger</a>
+          </div>
+        </li>
+        <li class="place" data-systeme="linux">
+          <div class="marquage"><img src="images/mclaren.png" alt=""></div>
+          <div>
+            <h3>Linux</h3>
+            <p>64 bits, 65 Mo</p>
+            <a class="bouton" href="https://github.com/LaFicelleCmoi/F1-Retro-Game/releases/latest/download/F1-Retro-Racer-linux.zip" aria-label="Télécharger pour Linux">Télécharger</a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="vibreur"></div>
+
+  <div class="notice">
+    <div class="cadre">
+      <section aria-labelledby="titre-installer">
+        <h2 id="titre-installer">Installer le jeu</h2>
+        <details data-systeme="mac">
+          <summary>Sur Mac</summary>
+          <ol>
+            <li>Ouvrez le fichier téléchargé, puis glissez <strong>F1 Retro Racer</strong> dans le dossier Applications.</li>
+            <li>Ouvrez le jeu. macOS le bloque la première fois, car il n'est pas validé par Apple. Fermez ce message.</li>
+            <li>Allez dans Réglages Système, Confidentialité et sécurité, puis cliquez sur <strong>Ouvrir quand même</strong> en bas de la page.</li>
+            <li>Confirmez. Les fois suivantes, le jeu s'ouvre normalement.</li>
+          </ol>
+          <p style="padding-bottom:1.4rem">Pour connaître votre version : menu Pomme, « À propos de ce Mac ».</p>
+        </details>
+        <details data-systeme="windows">
+          <summary>Sur Windows</summary>
+          <ol>
+            <li>Faites un clic droit sur le fichier téléchargé, puis <strong>Extraire tout</strong>.</li>
+            <li>Dans le dossier extrait, ouvrez <code>my-f1-game.exe</code>.</li>
+            <li>Si Windows affiche un avertissement, cliquez sur <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>. Il apparaît car le jeu n'est pas signé.</li>
+          </ol>
+        </details>
+        <details data-systeme="linux">
+          <summary>Sur Linux</summary>
+          <ol>
+            <li>Décompressez le fichier : <code>unzip F1-Retro-Racer-linux.zip</code></li>
+            <li>Lancez le jeu : <code>./F1-Retro-Racer/my-f1-game</code></li>
+          </ol>
+        </details>
+      </section>
+
+      <figure>
+        <img class="capture" src="images/course.jpg" width="720" height="1200" alt="Une Alpine en course derrière deux McLaren sur la piste">
+        <figcaption>Frôler une voiture rapporte 500 points. La toucher arrête la course.</figcaption>
+      </figure>
+
+      <section aria-labelledby="titre-jouer">
+        <h2 id="titre-jouer">Jouer</h2>
+        <dl class="touches">
+          <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Se déplacer</dd>
+          <dt><kbd>↑</kbd></dt><dd>Accélérer, en restant appuyé</dd>
+          <dt><kbd>Espace</kbd></dt><dd>Lancer la course depuis le menu</dd>
+          <dt><kbd>R</kbd></dt><dd>Rejouer après un accident</dd>
+          <dt><kbd>Échap</kbd></dt><dd>Revenir au menu après un accident</dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="cadre">
+    <p>Un problème ? <a href="https://github.com/LaFicelleCmoi/F1-Retro-Game/issues">Signalez-le sur GitHub</a>. Le <a href="https://github.com/LaFicelleCmoi/F1-Retro-Game">code du jeu</a> est public.</p>
+    <p>Projet de fan, sans lien avec la Formule 1 ni avec les écuries représentées.</p>
+  </div>
+</footer>
+
+<script>
+// Met en avant le système du visiteur. Sans JavaScript, la page reste utilisable.
+const agent = navigator.userAgent;
+const mobile = /Android|iPhone|iPad/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1);
+const systeme = mobile ? null : /Windows/.test(agent) ? "windows" : /Mac/.test(agent) ? "mac" : /Linux/.test(agent) ? "linux" : null;
+if (mobile) document.getElementById("conseil").textContent = "Le jeu fonctionne sur ordinateur, avec un clavier. Ouvrez cette page depuis votre Mac ou votre PC.";
+if (systeme) {
+  const place = document.querySelector(`.place[data-systeme="${systeme}"]`);
+  place.parentElement.prepend(place);
+  document.querySelector(`details[data-systeme="${systeme}"]`).open = true;
+}
+
+// Procédure de départ : les feux rouges s'allument, puis passent au vert.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const portique = document.getElementById("portique");
+  const vert = portique.querySelector("img");
+  const feux = [0, 1, 2, 3, 4, 5].map((n) => Object.assign(new Image(), { src: `images/depart-${n}.jpg`, alt: "" }));
+  Promise.all(feux.map((image) => image.decode())).then(() => {
+    portique.append(...feux);
+    const etapes = [...feux, vert];
+    const montrer = (n) => {
+      etapes.forEach((image, i) => image.classList.toggle("visible", i === n));
+      if (n < etapes.length - 1) setTimeout(montrer, 450, n + 1);
+    };
+    montrer(0);
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
