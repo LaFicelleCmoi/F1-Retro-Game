@@ -40,6 +40,11 @@ class PlayerF1(x: Float, y: Float) : Entity(x, y, CAR_WIDTH, CAR_HEIGHT) {
         invincibleTimer = (invincibleTimer - delta).coerceAtLeast(0f)
     }
 
+    /** Garde la voiture entre deux barrières, sans la faire sortir de l'écran. */
+    fun keepBetween(left: Float, right: Float) {
+        setPosition(x.coerceIn(left.coerceAtLeast(0f), (right - width).coerceAtMost(World.WIDTH - width)), y)
+    }
+
     /** Fait déraper la voiture vers la gauche (-1) ou la droite (1). */
     fun slide(direction: Float) {
         slideDirection = direction
