@@ -10,7 +10,9 @@ import kotlin.math.sin
 
 /** Affiche la course et transmet les touches à [GameWorld], qui applique les règles. */
 class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(game) {
-    private val backdrop = RaceBackdrop(shapes)
+    private val backdrop = RaceBackdrop(shapes, view)
+    private val scenery = Scenery(batch, view)
+    private val night = NightLights(view)
     private val playerTexture = Texture(playerTeam.carTexture)
     private val rivalTexture = Texture(rivalTeam.carTexture)
     private val oilTexture = Texture("obstacle.png")
@@ -51,6 +53,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         backdrop.update(step)
         if (world.state == GameWorld.State.CRASHED) saveCoins()
 
+        night.prepare(world)
         clear(0.11f, 0.25f, 0.12f)
         backdrop.drawRoad(world.road, settings.brightness)
         drawRace()
@@ -80,6 +83,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
     private fun drawRace() {
         val spawner = world.spawner
         batch.begin()
+        scenery.draw(world.road)
         spawner.oilSlicks.forEach { draw(it, oilTexture) }
         spawner.coins.forEach { draw(it, if (it.value == Coin.LARGE) largeCoinTexture else smallCoinTexture) }
         spawner.shields.forEach { draw(it, shieldTexture) }
@@ -89,6 +93,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         drawPlayer()
         world.tyres.forEach { draw(it, tyreTexture) }
         world.boss?.let { draw(it, bossTexture) }
+        night.apply(world, batch)
         batch.end()
     }
 
@@ -114,11 +119,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
     private fun drawEffects() {
         Gdx.gl.glEnable(GL20.GL_BLEND)
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
-        when (world.events.active) {
-            RandomEvent.RAIN -> backdrop.drawRain()
-            RandomEvent.NIGHT -> backdrop.drawNight(world.player, world.spawner.rivals)
-            else -> Unit
-        }
+        if (world.events.active == RandomEvent.RAIN) backdrop.drawRain()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         if (world.player.hasShield) {
             shapes.setColor(0.2f, 0.7f, 1f, 0.3f)
@@ -169,6 +170,8 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
 
     override fun dispose() {
         super.dispose()
+        scenery.dispose()
+        night.dispose()
         listOf(
             playerTexture, rivalTexture, oilTexture, smallCoinTexture, largeCoinTexture,
             shieldTexture, debrisTexture, tyreTexture, bossTexture, safetyCarTexture,
