@@ -23,6 +23,8 @@ class GameWorld(
         private set
     var highScore = highScore
         private set
+    var isNewRecord = false
+        private set
     var score = 0f
         private set
 
@@ -87,6 +89,7 @@ class GameWorld(
         state = State.STARTING
         startPhase = 0
         startTimer = 0f
+        isNewRecord = false
         score = 0f
         coins = 0
         bonusTimer = 0f
@@ -203,6 +206,7 @@ class GameWorld(
         state = State.CRASHED
         if (score.toInt() > highScore) {
             highScore = score.toInt()
+            isNewRecord = true
             onNewHighScore(highScore)
         }
     }
