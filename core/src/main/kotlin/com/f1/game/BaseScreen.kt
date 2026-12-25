@@ -9,7 +9,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ScreenUtils
-import com.badlogic.gdx.utils.viewport.FitViewport
+import com.badlogic.gdx.utils.viewport.ExtendViewport
 
 /** Outils communs aux écrans : caméra, texte, dessin et souris. */
 abstract class BaseScreen(protected val game: F1Game) : ScreenAdapter() {
@@ -17,11 +17,20 @@ abstract class BaseScreen(protected val game: F1Game) : ScreenAdapter() {
     protected val batch = SpriteBatch()
     protected val shapes = ShapeRenderer()
     protected val text = PixelText(batch)
-    protected val ui = PixelUi(shapes, text, brightness = { settings.brightness })
+    protected val view = VisibleArea()
+    protected val ui = PixelUi(shapes, text, view, brightness = { settings.brightness })
     protected val camera = OrthographicCamera()
-    private val viewport = FitViewport(World.WIDTH, World.HEIGHT, camera)
 
-    override fun resize(width: Int, height: Int) = viewport.update(width, height, true)
+    /** Montre plus de décor sur les côtés quand la fenêtre est large, sans déformer ni couper le jeu. */
+    private val viewport = ExtendViewport(World.WIDTH, World.HEIGHT, 0f, World.HEIGHT, camera)
+
+    override fun resize(width: Int, height: Int) {
+        viewport.update(width, height, false)
+        view.resize(viewport.worldWidth)
+        // La zone de jeu reste au milieu, quelle que soit la largeur visible.
+        camera.position.set(World.WIDTH / 2f, World.HEIGHT / 2f, 0f)
+        camera.update()
+    }
 
     override fun dispose() {
         batch.dispose()
