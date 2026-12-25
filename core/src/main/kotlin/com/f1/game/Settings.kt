@@ -3,7 +3,7 @@ package com.f1.game
 import com.badlogic.gdx.Input
 import com.badlogic.gdx.Preferences
 
-/** Réglages, meilleur score, pièces et voitures débloquées, enregistrés sur la machine à chaque modification. */
+/** Réglages, meilleur score, pièces et voitures, enregistrés sur la machine à chaque modification. */
 class Settings(private val prefs: Preferences) {
     var isFullscreen: Boolean
         get() = prefs.getBoolean("fullscreen", false)
@@ -33,6 +33,21 @@ class Settings(private val prefs: Preferences) {
     var coins: Int
         get() = prefs.getInteger("coins", 0)
         set(value) = save { putInteger("coins", value) }
+
+    /** Dernière voiture choisie, ou Alpine si elle n'est pas disponible. */
+    var playerTeam: Team
+        get() = readTeam("playerTeam", Team.ALPINE).takeIf(::isUnlocked) ?: Team.ALPINE
+        set(value) = save { putString("playerTeam", value.name) }
+
+    /** Dernier adversaire choisi. */
+    var rivalTeam: Team
+        get() = readTeam("rivalTeam", Team.MCLAREN)
+        set(value) = save { putString("rivalTeam", value.name) }
+
+    private fun readTeam(key: String, default: Team): Team {
+        val name = prefs.getString(key, default.name)
+        return Team.entries.firstOrNull { it.name == name } ?: default
+    }
 
     fun isUnlocked(team: Team): Boolean = team.price == 0 || prefs.getBoolean(unlockKey(team), false)
 
