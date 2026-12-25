@@ -3,12 +3,12 @@ package com.f1.game
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer
+import com.badlogic.gdx.math.Rectangle
 
 /** Bandeau de course : score à gauche, record, événement ou boss au centre, pièces à droite. */
 class RaceHud(
     private val batch: SpriteBatch,
-    private val shapes: ShapeRenderer,
+    private val ui: PixelUi,
     private val text: PixelText,
     private val coinTexture: Texture,
 ) {
@@ -16,18 +16,8 @@ class RaceHud(
 
     /** À appeler entre `shapes.begin` et `shapes.end`. */
     fun drawShapes(world: GameWorld) {
-        shapes.color = Palette.PANEL
-        shapes.rect(0f, BOTTOM, World.WIDTH, HEIGHT)
-        repeat(KERB_COUNT) {
-            shapes.color = if (it % 2 == 0) Palette.RED else Color.WHITE
-            shapes.rect(it * World.WIDTH / KERB_COUNT, BOTTOM - KERB_HEIGHT, World.WIDTH / KERB_COUNT, KERB_HEIGHT)
-        }
-
-        val status = statusOf(world) ?: return
-        shapes.color = Color.BLACK
-        shapes.rect(CENTER - GAUGE_WIDTH / 2, BOTTOM + 14, GAUGE_WIDTH, 14f)
-        shapes.color = status.color
-        shapes.rect(CENTER - GAUGE_WIDTH / 2 + 3, BOTTOM + 17, (GAUGE_WIDTH - 6) * status.remaining, 8f)
+        ui.topBand()
+        statusOf(world)?.let { ui.gauge(GAUGE, it.remaining, it.color) }
     }
 
     /** À appeler entre `batch.begin` et `batch.end`. */
@@ -48,7 +38,7 @@ class RaceHud(
         val right = World.WIDTH - MARGIN
         text.right("PIÈCES", right, LABEL_Y, Palette.MUTED, 1.5f)
         text.right("$coins", right, VALUE_Y, Palette.GOLD, 3f)
-        batch.draw(coinTexture, right - text.widthOf("$coins", 3f) - 32, BOTTOM + 8, 26f, 26f)
+        batch.draw(coinTexture, right - text.widthOf("$coins", 3f) - 32, PixelUi.BAND_BOTTOM + 8, 26f, 26f)
     }
 
     private fun statusOf(world: GameWorld): Status? {
@@ -62,13 +52,8 @@ class RaceHud(
     }
 
     private companion object {
-        const val HEIGHT = 58f
-        const val BOTTOM = World.HEIGHT - HEIGHT
-        const val KERB_HEIGHT = 6f
-        const val KERB_COUNT = 20
         const val MARGIN = 16f
-        const val CENTER = World.WIDTH / 2f
-        const val GAUGE_WIDTH = 170f
+        val GAUGE = Rectangle(155f, PixelUi.BAND_BOTTOM + 14, 170f, 14f)
 
         const val LABEL_Y = World.HEIGHT - 5f
         const val VALUE_Y = World.HEIGHT - 20f
