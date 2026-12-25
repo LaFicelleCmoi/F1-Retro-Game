@@ -4,115 +4,166 @@ import com.badlogic.gdx.Input
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.Texture
 import com.badlogic.gdx.math.Rectangle
+import com.badlogic.gdx.math.Vector2
 
 class MainMenuScreen(game: F1Game) : BaseScreen(game) {
     private val title = Texture("ui_title.png")
     private val arrowLeft = Texture("ui_arrow_left.png")
     private val arrowRight = Texture("ui_arrow_right.png")
-    private val confirm = Texture("ui_confirm.png")
-    private val options = Texture("ui_options.png")
     private val coin = Texture("coin_large.png")
     private val cards = Team.entries.associateWith { Texture(it.cardTexture) }
 
     private var playerTeam = Team.ALPINE
     private var rivalTeam = Team.MCLAREN
 
-    /** Vrai après une tentative d'achat sans assez de pièces. */
-    private var isShortOfCoins = false
+    private val isUnlocked: Boolean get() = settings.isUnlocked(playerTeam)
+    private val isAffordable: Boolean get() = settings.coins >= playerTeam.price
 
     override fun render(delta: Float) {
         val click = clickPosition()
         fun clicked(area: Rectangle) = click != null && area.contains(click)
 
-        if (isAnyKeyJustPressed(Input.Keys.O) || clicked(OPTIONS_AREA)) {
+        if (isAnyKeyJustPressed(Input.Keys.O) || clicked(OPTIONS_BUTTON)) {
             navigateTo(OptionsScreen(game))
             return
         }
-        if (isAnyKeyJustPressed(Input.Keys.ENTER, Input.Keys.SPACE) || clicked(CONFIRM_AREA)) {
-            if (settings.isUnlocked(playerTeam)) {
+        if (isAnyKeyJustPressed(Input.Keys.ENTER, Input.Keys.SPACE) || clicked(MAIN_BUTTON)) {
+            if (isUnlocked) {
                 navigateTo(GameScreen(game, playerTeam, rivalTeam))
                 return
             }
             // Un premier appui achète la voiture, le suivant lance la course.
-            isShortOfCoins = !settings.unlock(playerTeam)
+            settings.unlock(playerTeam)
         }
 
-        if (isAnyKeyJustPressed(Input.Keys.LEFT, Input.Keys.Q) || clicked(LEFT_ARROW_AREA)) {
-            selectPlayer(playerTeam.previous())
+        if (isAnyKeyJustPressed(Input.Keys.LEFT, Input.Keys.Q) || clicked(PLAYER_PREVIOUS)) {
+            playerTeam = playerTeam.previous()
         }
-        if (isAnyKeyJustPressed(Input.Keys.RIGHT, Input.Keys.D) || clicked(RIGHT_ARROW_AREA)) {
-            selectPlayer(playerTeam.next())
+        if (isAnyKeyJustPressed(Input.Keys.RIGHT, Input.Keys.D) || clicked(PLAYER_NEXT)) {
+            playerTeam = playerTeam.next()
         }
-        if (isAnyKeyJustPressed(Input.Keys.UP, Input.Keys.Z)) rivalTeam = rivalTeam.previous()
-        if (isAnyKeyJustPressed(Input.Keys.DOWN, Input.Keys.S) || clicked(RIVAL_CARD_AREA)) {
+        if (isAnyKeyJustPressed(Input.Keys.UP, Input.Keys.Z) || clicked(RIVAL_PREVIOUS)) {
+            rivalTeam = rivalTeam.previous()
+        }
+        if (isAnyKeyJustPressed(Input.Keys.DOWN, Input.Keys.S) || clicked(RIVAL_NEXT) || clicked(RIVAL_FRAME)) {
             rivalTeam = rivalTeam.next()
         }
 
-        draw()
-    }
-
-    private fun selectPlayer(team: Team) {
-        playerTeam = team
-        isShortOfCoins = false
-    }
-
-    private fun draw() {
-        clear(0.12f, 0.12f, 0.15f)
+        clear(0.08f, 0.08f, 0.13f)
+        val pointer = pointerPosition()
+        drawShapes { drawPanels(pointer) }
         batch.begin()
-        batch.draw(options, World.WIDTH - 60, World.HEIGHT - 60, 50f, 50f)
-        batch.draw(title, CENTER_X - 200, World.HEIGHT - 120, 400f, 70f)
-
-        font.color = Color.CYAN
-        font.draw(batch, "VOTRE F1 (< >)", CENTER_X - 70, World.HEIGHT - 180)
-        batch.draw(arrowLeft, CENTER_X - 200, ARROW_Y, 40f, 50f)
-        val isUnlocked = settings.isUnlocked(playerTeam)
-        val brightness = settings.brightness
-        if (!isUnlocked) batch.setColor(brightness * 0.35f, brightness * 0.35f, brightness * 0.35f, 1f)
-        batch.draw(cards.getValue(playerTeam), CENTER_X - 140, World.HEIGHT - 400, 280f, 180f)
-        batch.setColor(brightness, brightness, brightness, 1f)
-        if (!isUnlocked) drawPrice()
-        font.color = Color.GOLD
-        font.draw(batch, "Pieces: ${settings.coins}", 20f, World.HEIGHT - 20)
-        batch.draw(arrowRight, CENTER_X + 160, ARROW_Y, 40f, 50f)
-
-        font.color = Color.RED
-        font.draw(batch, "ADVERSAIRE PRINCIPAL (Clic / Haut-Bas)", CENTER_X - 165, World.HEIGHT - 450)
-        batch.draw(cards.getValue(rivalTeam), CENTER_X - 90, World.HEIGHT - 600, 180f, 115f)
-
-        batch.draw(confirm, CENTER_X - 100, 40f, 200f, 60f)
-        font.color = Color.WHITE
-        font.draw(batch, if (isUnlocked) "ESPACE ou CLIC" else "ESPACE ou CLIC : DEBLOQUER", CENTER_X - (if (isUnlocked) 70 else 125), 30f)
+        drawContent()
         batch.end()
     }
 
-    private fun drawPrice() {
-        batch.draw(coin, CENTER_X - 50, World.HEIGHT - 322, 38f, 38f)
-        font.color = Color.GOLD
-        font.data.setScale(2f)
-        font.draw(batch, "${playerTeam.price}", CENTER_X, World.HEIGHT - 290)
-        font.data.setScale(1.2f)
-        if (isShortOfCoins) {
-            font.color = Color.ORANGE
-            font.draw(batch, "Il manque ${playerTeam.price - settings.coins} pieces", CENTER_X - 85, World.HEIGHT - 410)
+    private fun drawPanels(pointer: Vector2) {
+        ui.topBand()
+        ui.button(OPTIONS_BUTTON, Palette.GREY, pointer)
+
+        ui.box(PLAYER_PANEL, Palette.BORDER, Palette.PANEL)
+        ui.box(PLAYER_FRAME, if (isUnlocked) Palette.GREEN else Palette.GREY, Color.BLACK)
+        ui.button(PLAYER_PREVIOUS, Palette.GREY, pointer)
+        ui.button(PLAYER_NEXT, Palette.GREY, pointer)
+        drawTeamMarkers()
+
+        ui.box(RIVAL_PANEL, Palette.BORDER, Palette.PANEL)
+        ui.box(RIVAL_FRAME, Palette.RED, Color.BLACK)
+        ui.button(RIVAL_PREVIOUS, Palette.GREY, pointer)
+        ui.button(RIVAL_NEXT, Palette.GREY, pointer)
+
+        val color = when {
+            isUnlocked -> Palette.GREEN
+            isAffordable -> Palette.ORANGE
+            else -> Palette.GREY
         }
+        ui.button(MAIN_BUTTON, color, pointer)
+    }
+
+    /** Un repère par écurie : blanc si elle est débloquée, doré pour celle affichée. */
+    private fun drawTeamMarkers() {
+        val step = 20f
+        val start = CENTER_X - (Team.entries.size - 1) * step / 2
+        Team.entries.forEach {
+            val size = if (it == playerTeam) 12f else 8f
+            val color = when {
+                it == playerTeam -> Palette.GOLD
+                settings.isUnlocked(it) -> Color.WHITE
+                else -> Palette.GREY
+            }
+            ui.rect(start + it.ordinal * step - size / 2, MARKERS_Y - size / 2, size, size, color)
+        }
+    }
+
+    private fun drawContent() {
+        batch.draw(coin, 14f, PixelUi.BAND_BOTTOM + 14, 32f, 32f)
+        text.left("${settings.coins}", 54f, World.HEIGHT - 19, Palette.GOLD, 3f)
+        text.centered("RECORD", World.HEIGHT - 5, Palette.MUTED, 1.5f)
+        text.centered("${settings.highScore}", World.HEIGHT - 20, Color.WHITE, 3f)
+        ui.buttonLabel(OPTIONS_BUTTON, "OPTIONS", 2f)
+
+        batch.draw(title, CENTER_X - 210, 650f, 420f, 70f)
+
+        text.centered("VOTRE VOITURE", PLAYER_PANEL.y + PLAYER_PANEL.height - 13, Palette.CYAN, 2f)
+        drawCard(playerTeam, PLAYER_FRAME, isDark = !isUnlocked)
+        drawArrows(PLAYER_PREVIOUS, PLAYER_NEXT)
+        if (!isUnlocked) drawPrice()
+
+        text.centered("ADVERSAIRE", RIVAL_PANEL.y + RIVAL_PANEL.height - 11, Palette.RED, 2f)
+        drawCard(rivalTeam, RIVAL_FRAME, isDark = false)
+        drawArrows(RIVAL_PREVIOUS, RIVAL_NEXT)
+
+        val missing = playerTeam.price - settings.coins
+        when {
+            isUnlocked -> ui.buttonLabel(MAIN_BUTTON, "COURIR !", 4f)
+            isAffordable -> ui.buttonLabel(MAIN_BUTTON, "DÉBLOQUER", 4f)
+            else -> ui.buttonLabel(MAIN_BUTTON, "IL MANQUE $missing PIÈCES", 2f, color = Palette.MUTED)
+        }
+        text.centered("ESPACE : VALIDER   FLÈCHES : CHOISIR   O : OPTIONS", 30f, Palette.MUTED, 1.5f)
+    }
+
+    private fun drawCard(team: Team, frame: Rectangle, isDark: Boolean) {
+        val light = settings.brightness * if (isDark) 0.35f else 1f
+        batch.setColor(light, light, light, 1f)
+        batch.draw(cards.getValue(team), frame.x + 4, frame.y + 4, frame.width - 8, frame.height - 8)
+        resetBatchColor()
+    }
+
+    private fun drawArrows(previous: Rectangle, next: Rectangle) {
+        batch.draw(arrowLeft, previous.x + 9, previous.y + 14, previous.width - 20, previous.height - 24)
+        batch.draw(arrowRight, next.x + 11, next.y + 14, next.width - 20, next.height - 24)
+    }
+
+    private fun drawPrice() {
+        val price = "${playerTeam.price}"
+        val left = CENTER_X - (text.widthOf(price, 5f) + 50) / 2
+        val middle = PLAYER_FRAME.y + PLAYER_FRAME.height / 2
+        batch.draw(coin, left, middle - 19, 40f, 40f)
+        text.left(price, left + 50, middle + 19, Palette.GOLD, 5f)
     }
 
     override fun dispose() {
         super.dispose()
-        listOf(title, arrowLeft, arrowRight, confirm, options, coin).forEach(Texture::dispose)
+        listOf(title, arrowLeft, arrowRight, coin).forEach(Texture::dispose)
         cards.values.forEach(Texture::dispose)
     }
 
     private companion object {
         const val CENTER_X = World.WIDTH / 2f
-        const val ARROW_Y = World.HEIGHT - 350f
+        const val MARKERS_Y = 362f
 
-        val OPTIONS_AREA = Rectangle(World.WIDTH - 60, World.HEIGHT - 60, 50f, 50f)
-        val CONFIRM_AREA = Rectangle(CENTER_X - 100, 40f, 200f, 60f)
-        val RIVAL_CARD_AREA = Rectangle(CENTER_X - 90, World.HEIGHT - 600, 180f, 115f)
+        val OPTIONS_BUTTON = Rectangle(World.WIDTH - 118, PixelUi.BAND_BOTTOM + 10, 106f, 40f)
 
-        // Les flèches ont une marge de clic de 15 autour de l'image.
-        val LEFT_ARROW_AREA = Rectangle(CENTER_X - 215, ARROW_Y - 15, 70f, 80f)
-        val RIGHT_ARROW_AREA = Rectangle(CENTER_X + 145, ARROW_Y - 15, 70f, 80f)
+        val PLAYER_PANEL = Rectangle(16f, 344f, 448f, 290f)
+        val PLAYER_FRAME = Rectangle(90f, 378f, 300f, 222f)
+        val PLAYER_PREVIOUS = Rectangle(30f, 460f, 48f, 58f)
+        val PLAYER_NEXT = Rectangle(402f, 460f, 48f, 58f)
+
+        val RIVAL_PANEL = Rectangle(16f, 146f, 448f, 182f)
+        val RIVAL_FRAME = Rectangle(145f, 156f, 190f, 141f)
+        val RIVAL_PREVIOUS = Rectangle(85f, 198f, 48f, 58f)
+        val RIVAL_NEXT = Rectangle(347f, 198f, 48f, 58f)
+
+        val MAIN_BUTTON = Rectangle(90f, 50f, 300f, 80f)
     }
 }
