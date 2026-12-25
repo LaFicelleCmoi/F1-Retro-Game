@@ -123,6 +123,8 @@ class GameWorld(
         player.update(delta, input, isWet = event == RandomEvent.RAIN)
         score += speed / 100f * delta
         road.advance(roadLength)
+        val center = road.centerAt(player.y + player.height / 2f)
+        player.keepBetween(center - Road.BARRIER, center + Road.BARRIER)
         if (isGantryVisible) gantryY -= roadLength
 
         val canSpawnTraffic = boss == null && !isBossExpected() && event != RandomEvent.SAFETY_CAR
