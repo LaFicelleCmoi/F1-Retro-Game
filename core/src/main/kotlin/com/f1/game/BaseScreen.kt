@@ -3,9 +3,10 @@ package com.f1.game
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Input
 import com.badlogic.gdx.ScreenAdapter
+import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.OrthographicCamera
-import com.badlogic.gdx.graphics.g2d.BitmapFont
 import com.badlogic.gdx.graphics.g2d.SpriteBatch
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.ScreenUtils
 import com.badlogic.gdx.utils.viewport.FitViewport
@@ -14,7 +15,9 @@ import com.badlogic.gdx.utils.viewport.FitViewport
 abstract class BaseScreen(protected val game: F1Game) : ScreenAdapter() {
     protected val settings: Settings get() = game.settings
     protected val batch = SpriteBatch()
-    protected val font = BitmapFont().apply { data.setScale(1.2f) }
+    protected val shapes = ShapeRenderer()
+    protected val text = PixelText(batch)
+    protected val ui = PixelUi(shapes, text, brightness = { settings.brightness })
     protected val camera = OrthographicCamera()
     private val viewport = FitViewport(World.WIDTH, World.HEIGHT, camera)
 
@@ -22,7 +25,8 @@ abstract class BaseScreen(protected val game: F1Game) : ScreenAdapter() {
 
     override fun dispose() {
         batch.dispose()
-        font.dispose()
+        shapes.dispose()
+        text.dispose()
     }
 
     /** Affiche l'écran [next] et libère celui-ci. */
@@ -43,6 +47,16 @@ abstract class BaseScreen(protected val game: F1Game) : ScreenAdapter() {
     protected fun pointerPosition(): Vector2 =
         viewport.unproject(Vector2(Gdx.input.x.toFloat(), Gdx.input.y.toFloat()))
 
+    /** Dessine des formes pleines, avec la transparence. */
+    protected fun drawShapes(draw: () -> Unit) {
+        Gdx.gl.glEnable(GL20.GL_BLEND)
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
+        shapes.begin(ShapeRenderer.ShapeType.Filled)
+        draw()
+        shapes.end()
+        Gdx.gl.glDisable(GL20.GL_BLEND)
+    }
+
     /** Efface l'écran et prépare le dessin, en tenant compte de la luminosité. */
     protected fun clear(red: Float, green: Float, blue: Float) {
         // libGDX étend la zone de dessin à toute la fenêtre quand sa taille change,
@@ -51,6 +65,12 @@ abstract class BaseScreen(protected val game: F1Game) : ScreenAdapter() {
         val brightness = settings.brightness
         ScreenUtils.clear(red * brightness, green * brightness, blue * brightness, 1f)
         batch.projectionMatrix = camera.combined
+        shapes.projectionMatrix = camera.combined
+        resetBatchColor()
+    }
+
+    protected fun resetBatchColor() {
+        val brightness = settings.brightness
         batch.setColor(brightness, brightness, brightness, 1f)
     }
 }
