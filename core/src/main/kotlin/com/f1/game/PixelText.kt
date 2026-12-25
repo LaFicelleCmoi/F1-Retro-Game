@@ -35,7 +35,7 @@ class PixelText(private val batch: SpriteBatch) {
     fun dispose() = font.dispose()
 }
 
-/** Couleurs communes au bandeau de course et au panneau de fin. */
+/** Couleurs communes à tous les écrans. */
 object Palette {
     val PANEL = Color(0.12f, 0.12f, 0.19f, 1f)
     val BORDER = Color(0.03f, 0.03f, 0.06f, 1f)
@@ -43,4 +43,7 @@ object Palette {
     val GOLD = Color(1f, 0.76f, 0.1f, 1f)
     val CYAN = Color(0.35f, 0.9f, 1f, 1f)
     val MUTED = Color(0.68f, 0.7f, 0.8f, 1f)
+    val GREEN = Color(0.15f, 0.62f, 0.27f, 1f)
+    val ORANGE = Color(0.78f, 0.47f, 0.05f, 1f)
+    val GREY = Color(0.32f, 0.34f, 0.46f, 1f)
 }
