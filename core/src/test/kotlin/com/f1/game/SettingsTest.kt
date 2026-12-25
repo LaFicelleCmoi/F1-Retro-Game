@@ -45,5 +45,6 @@ class SettingsTest {
         assertEquals(20, settings.coins)
         assertTrue(Settings(prefs).isUnlocked(Team.HAAS))
         assertFalse(settings.isUnlocked(Team.MERCEDES))
+        assertEquals(Team.RACING_BULLS, settings.nextLockedTeam())
     }
 }
