@@ -71,6 +71,7 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
     }
 
     private fun drawPanels(pointer: Vector2) {
+        ui.checkeredBackground()
         ui.topBand()
         ui.button(OPTIONS_BUTTON, Palette.GREY, pointer)
 
