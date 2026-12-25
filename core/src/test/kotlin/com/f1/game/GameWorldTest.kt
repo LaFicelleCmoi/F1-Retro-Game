@@ -2,16 +2,22 @@ package com.f1.game
 
 import com.f1.game.GameWorld.State
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.random.Random
 
 class GameWorldTest {
     private val noInput = PlayerInput()
 
     private fun racingWorld(highScore: Int = 0, onNewHighScore: (Int) -> Unit = {}) =
-        GameWorld(highScore, onNewHighScore = onNewHighScore).apply {
+        GameWorld(highScore, Random(1), onNewHighScore).apply {
             repeat(GameWorld.GREEN_LIGHT_PHASE) { update(1f, noInput) }
         }
+
+    /** Élément posé sur le joueur au départ, quand la piste est encore droite. */
+    private fun GameWorld.rivalOnPlayer() { spawner.rivals += RivalCar(0f, player.y + 50f) }
 
     @Test
     fun `la course demarre au feu vert`() {
@@ -19,43 +25,90 @@ class GameWorldTest {
 
         repeat(GameWorld.GREEN_LIGHT_PHASE - 1) { world.update(1f, noInput) }
         assertEquals(State.STARTING, world.state)
-        assertEquals(0f, world.score)
 
         world.update(1f, noInput)
         assertEquals(State.RACING, world.state)
     }
 
     @Test
-    fun `le boost double le score`() {
-        val normal = racingWorld().apply { update(1f, noInput) }
-        val boosted = racingWorld().apply { update(0.5f, PlayerInput(boost = true)) }
+    fun `le boost double le score et l'herbe le divise`() {
+        fun score(input: PlayerInput, x: Float? = null) = racingWorld().apply {
+            if (x != null) player.setPosition(x, player.y)
+            update(0.5f, input)
+        }.score
 
-        assertEquals(4f, normal.score)
-        assertEquals(4f, boosted.score)
+        assertEquals(2f, score(noInput))
+        assertEquals(4f, score(PlayerInput(boost = true)))
+        assertEquals(1f, score(PlayerInput(boost = true), x = 0f))
     }
 
     @Test
     fun `froler un rival donne le bonus une seule fois`() {
         val world = racingWorld()
-        world.rivals += RivalCar(world.player.x + 60f, world.player.y + 1f)
+        world.spawner.rivals += RivalCar(60f, world.player.y + 1f)
 
         world.update(0.1f, noInput)
         world.update(0.1f, noInput)
 
         assertEquals(State.RACING, world.state)
         assertEquals(GameWorld.RISKY_BONUS, world.score.toInt())
-        assertTrue(world.bonusTimer > 0f)
     }
 
     @Test
-    fun `depasser un rival de loin ne donne pas de bonus`() {
+    fun `l'embouteillage double le bonus et la voiture de securite l'annule`() {
+        fun score(event: RandomEvent) = racingWorld().apply {
+            events.start(event)
+            spawner.rivals += RivalCar(60f, player.y + 1f)
+            update(0.1f, noInput)
+        }.score.toInt()
+
+        assertEquals(2 * GameWorld.RISKY_BONUS, score(RandomEvent.TRAFFIC_JAM))
+        assertEquals(0, score(RandomEvent.SAFETY_CAR))
+    }
+
+    @Test
+    fun `les pieces ramassees s'additionnent`() {
         val world = racingWorld()
-        world.rivals += RivalCar(world.player.x + 85f, world.player.y + 1f)
+        world.spawner.coins += Coin(0f, 80f, Coin.SMALL)
+        world.spawner.coins += Coin(0f, 100f, Coin.LARGE)
 
-        world.update(0.1f, noInput)
+        world.update(0.01f, noInput)
 
-        assertTrue(world.rivals.single().isScored)
-        assertEquals(0, world.score.toInt())
+        assertEquals(15, world.coins)
+        assertTrue(world.spawner.coins.isEmpty())
+    }
+
+    @Test
+    fun `le bouclier ramasse protege du premier choc seulement`() {
+        val world = racingWorld()
+        world.spawner.shields += ShieldPickup(0f, 80f)
+        world.update(0.01f, noInput)
+        assertTrue(world.player.hasShield)
+
+        world.rivalOnPlayer()
+        world.update(0.01f, noInput)
+        assertEquals(State.RACING, world.state)
+        assertFalse(world.player.hasShield)
+
+        world.spawner.rivals.clear()
+        world.update(PlayerF1.INVINCIBLE_DURATION, noInput)
+        world.spawner.rivals.clear()
+        world.spawner.rivals += RivalCar(0f, 60f)
+        world.update(0.001f, noInput)
+        assertEquals(State.CRASHED, world.state)
+    }
+
+    @Test
+    fun `l'huile fait glisser sans arreter la course ni user le bouclier`() {
+        val world = racingWorld()
+        world.player.hasShield = true
+        world.spawner.oilSlicks += OilSlick(0f, 80f)
+
+        world.update(0.01f, noInput)
+
+        assertEquals(State.RACING, world.state)
+        assertTrue(world.player.isSliding)
+        assertTrue(world.player.hasShield)
     }
 
     @Test
@@ -63,7 +116,7 @@ class GameWorldTest {
         var saved: Int? = null
         val world = racingWorld(highScore = 2) { saved = it }
         world.update(1f, noInput)
-        world.obstacles += Obstacle(world.player.x, world.player.y + 40f)
+        world.rivalOnPlayer()
 
         world.update(0.01f, noInput)
 
@@ -76,40 +129,64 @@ class GameWorldTest {
     fun `un score plus faible ne remplace pas le record`() {
         var saved: Int? = null
         val world = racingWorld(highScore = 1000) { saved = it }
-        world.rivals += RivalCar(world.player.x, world.player.y + 50f)
+        world.rivalOnPlayer()
 
         world.update(0.01f, noInput)
 
         assertEquals(State.CRASHED, world.state)
         assertEquals(1000, world.highScore)
-        assertEquals(null, saved)
+        assertNull(saved)
+    }
+
+    /** Fait avancer la course en gardant le joueur en vie. */
+    private fun GameWorld.survive(seconds: Float, until: () -> Boolean = { false }) {
+        var time = 0f
+        while (time < seconds && !until()) {
+            player.hasShield = true
+            update(0.02f, noInput)
+            assertEquals(State.RACING, state)
+            time += 0.02f
+        }
     }
 
     @Test
-    fun `des elements apparaissent puis disparaissent hors de l'ecran`() {
+    fun `le boss arrive sur une piste vide, est vaincu puis revient plus fort`() {
         val world = racingWorld()
-        world.obstacles += Obstacle(0f, -90f)
 
-        world.update(1.6f, noInput)
+        world.survive(70f) { world.boss != null }
+        assertEquals(1, world.boss?.level)
+        assertTrue(world.spawner.rivals.isEmpty() && world.spawner.debris.isEmpty())
+        assertNull(world.events.active)
 
-        assertTrue(world.obstacles.none { it.y < -100f })
-        assertEquals(1, world.rivals.size + world.obstacles.size)
+        world.survive(30f) { world.boss == null }
+        assertNull(world.boss)
+        assertTrue(world.coins >= Boss.REWARD_PER_LEVEL)
+
+        world.survive(70f) { world.boss != null }
+        assertEquals(2, world.boss?.level)
     }
 
     @Test
     fun `rejouer remet la course a zero et garde le record`() {
         val world = racingWorld()
-        world.update(1f, noInput)
-        world.obstacles += Obstacle(world.player.x, world.player.y + 40f)
-        world.update(0.01f, PlayerInput(left = true))
+        world.survive(50f)
+        world.startBoss()
+        world.player.reset(world.player.x, world.player.y)
+        world.spawner.rivals += RivalCar(world.player.centerX - world.road.centerAt(60f), 60f)
+        world.update(0.001f, noInput)
+        assertEquals(State.CRASHED, world.state)
+        val record = world.highScore
 
         world.restart()
 
         assertEquals(State.STARTING, world.state)
         assertEquals(0f, world.score)
-        assertEquals(4, world.highScore)
-        assertEquals(0, world.startPhase)
-        assertTrue(world.rivals.isEmpty() && world.obstacles.isEmpty())
-        assertEquals(World.WIDTH / 2f - 25f, world.player.x)
+        assertEquals(0, world.coins)
+        assertEquals(record, world.highScore)
+        assertNull(world.boss)
+        assertNull(world.events.active)
+        assertFalse(world.player.hasShield)
+        assertTrue(world.spawner.rivals.isEmpty() && world.spawner.oilSlicks.isEmpty())
+        assertEquals(0f, world.road.distance)
     }
 }
