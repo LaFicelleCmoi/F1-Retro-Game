@@ -154,7 +154,7 @@ Les fichiers sont créés dans `lwjgl3/build/libs/`.
 Pour lancer le jeu :
 
 ```bash
-java -jar lwjgl3/build/libs/my-f1-game-1.2.0.jar
+java -jar lwjgl3/build/libs/my-f1-game-1.2.1.jar
 ```
 
 Pour un JAR allégé, le nom du fichier se termine par `-mac`, `-win` ou `-linux`.
@@ -188,6 +188,8 @@ Principales classes de `core` :
 | `EventDirector` | Événements aléatoires (`RandomEvent.kt`) |
 | `Boss` | Déplacements et attaques du boss |
 | `GameScreen`, `RaceBackdrop` | Affichage de la course et lecture des touches |
+| `RaceHud`, `CrashPanel` | Bandeau de score et panneau de fin de course |
+| `PixelText` | Écriture avec la police pixel |
 | `MainMenuScreen` | Choix des voitures |
 | `OptionsScreen` | Affichage et touches |
 | `BaseScreen` | Outils communs aux écrans : caméra, texte, souris |
