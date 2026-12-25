@@ -105,7 +105,7 @@ Les fichiers sont créés dans `lwjgl3/build/libs/`.
 Pour lancer le jeu :
 
 ```bash
-java -jar lwjgl3/build/libs/my-f1-game-1.0.0.jar
+java -jar lwjgl3/build/libs/my-f1-game-1.1.0.jar
 ```
 
 Pour un JAR allégé, le nom du fichier se termine par `-mac`, `-win` ou `-linux`.
