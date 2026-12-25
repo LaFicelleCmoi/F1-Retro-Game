@@ -2,7 +2,7 @@
 
 Jeu de course d'arcade 2D en vue de dessus, développé en Kotlin avec [libGDX](https://libgdx.com/).
 
-Le principe : survivre le plus longtemps possible sur une piste sans fin, en esquivant le trafic et les flaques d'huile. Frôler un adversaire rapporte un bonus, le percuter met fin à la partie.
+Le principe : survivre le plus longtemps possible sur une piste sans fin, en esquivant le trafic et les flaques d'huile. Frôler un adversaire rapporte un bonus, le percuter met fin à la partie, sauf avec un bouclier.
 
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-7F52FF)
 ![JDK](https://img.shields.io/badge/JDK-17-orange)
@@ -38,6 +38,11 @@ Le principe : survivre le plus longtemps possible sur une piste sans fin, en esq
 
 - **Les 11 écuries de la grille 2027** : Alpine, Aston Martin, Audi, Cadillac, Ferrari, Haas, McLaren, Mercedes, Racing Bulls, Red Bull et Williams, pour le joueur comme pour les adversaires.
 - **Dépassement risqué** : un bonus de 500 points pour chaque adversaire frôlé.
+- **Pièces et déblocage** : les pièces ramassées servent à débloquer 7 des 11 voitures.
+- **Bouclier** : il absorbe un choc, puis disparaît.
+- **Virages** : la piste serpente, et rouler dans l'herbe ralentit la voiture.
+- **Événements aléatoires** : pluie, nuit, voiture de sécurité, pluie de pièces, embouteillage et débris.
+- **Boss évolutif** : il revient plus fort à chaque fois.
 - **Boost** : la piste défile deux fois plus vite et le score augmente d'autant.
 - **Procédure de départ** : cinq feux rouges, puis le feu vert.
 - **Options** : plein écran, luminosité et touches de course configurables.
@@ -62,6 +67,7 @@ cd F1-Retro-Game
 |---|---|---|
 | Choisir sa voiture | `←` / `→` | Clic sur les flèches |
 | Choisir l'adversaire | `↑` / `↓` | Clic sur la carte adverse |
+| Débloquer la voiture affichée | `Espace` ou `Entrée` | Clic sur « Confirm » |
 | Ouvrir les options | `O` | Clic sur « Options » |
 | Lancer la course | `Espace` ou `Entrée` | Clic sur « Confirm » |
 
@@ -86,8 +92,51 @@ cd F1-Retro-Game
 |---|---|
 | Conduite normale | +4 points par seconde |
 | Conduite avec boost | +8 points par seconde |
+| Conduite dans l'herbe | Vitesse et score divisés par deux, pas de boost |
 | Dépassement risqué (moins de 85 unités d'écart horizontal) | +500 points |
-| Collision avec une voiture ou une flaque d'huile | Fin de la partie |
+| Petite pièce, grande pièce | +5, +10 pièces |
+| Flaque d'huile | Perte de contrôle pendant une seconde |
+| Choc avec une voiture, un débris, un pneu ou le boss | Bouclier perdu, ou fin de la partie |
+
+### Voitures à débloquer
+
+Alpine, McLaren, Ferrari et Red Bull sont gratuites. Les pièces sont conservées d'une partie à l'autre.
+
+| Voiture | Prix en pièces |
+|---|---|
+| Haas | 100 |
+| Racing Bulls | 150 |
+| Williams | 200 |
+| Audi | 250 |
+| Cadillac | 300 |
+| Aston Martin | 400 |
+| Mercedes | 500 |
+
+### Événements aléatoires
+
+Un événement se déclenche toutes les 20 à 30 secondes, jamais pendant un boss.
+
+| Événement | Durée | Effet |
+|---|---|---|
+| Pluie | 10 s | La voiture glisse, les flaques d'huile sont plus fréquentes |
+| Nuit | 10 s | Seuls les phares éclairent la piste |
+| Voiture de sécurité | 8 s | Course ralentie, sans boost ni dépassement risqué |
+| Pluie de pièces | 6 s | Beaucoup de pièces, peu de trafic |
+| Embouteillage | 8 s | Trafic dense, dépassements risqués doublés |
+| Débris | 8 s | Morceaux de carrosserie à éviter |
+
+### Boss
+
+Il arrive après 45 secondes de course, puis 45 secondes après chaque victoire. Il faut lui survivre 15 secondes.
+
+| Niveau | Attaques |
+|---|---|
+| 1 | Lâche de l'huile |
+| 2 | Fonce aussi sur le joueur, après un signal rouge |
+| 3 | Lance en plus des pneus |
+| 4 et suivants | De plus en plus rapide |
+
+La récompense est de 50 pièces multipliées par le niveau.
 
 Les intentions de conception sont décrites dans le [Game Design Document](GDD.md).
 
@@ -133,14 +182,19 @@ Principales classes de `core` :
 | Classe | Rôle |
 |---|---|
 | `F1Game` | Point d'entrée, ouvre le menu principal |
-| `GameWorld` | Règles de la course : départ, score, apparitions, collisions |
-| `GameScreen` | Affichage de la course et lecture des touches |
+| `GameWorld` | Règles de la course : départ, score, bonus, collisions |
+| `Road` | Tracé de la piste et virages |
+| `Spawner` | Apparition du trafic et des bonus, avec un passage toujours libre |
+| `EventDirector` | Événements aléatoires (`RandomEvent.kt`) |
+| `Boss` | Déplacements et attaques du boss |
+| `GameScreen`, `RaceBackdrop` | Affichage de la course et lecture des touches |
 | `MainMenuScreen` | Choix des voitures |
 | `OptionsScreen` | Affichage et touches |
 | `BaseScreen` | Outils communs aux écrans : caméra, texte, souris |
-| `Settings` | Réglages et meilleur score enregistrés |
-| `Team` | Écuries et images associées |
-| `PlayerF1`, `RivalCar`, `Obstacle` | Éléments présents sur la piste (`Entities.kt`) |
+| `Settings` | Réglages, meilleur score, pièces et voitures débloquées |
+| `Team` | Écuries, images et prix |
+| `PlayerF1` | Conduite du joueur, dérapage et bouclier |
+| `RivalCar`, `Coin`, `OilSlick`… | Éléments présents sur la piste (`Entities.kt`) |
 
 ## Problèmes connus
 
