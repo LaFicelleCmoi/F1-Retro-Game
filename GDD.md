@@ -53,7 +53,7 @@ Un feedback visuel textuel ("DEPASSEMENT RISQUE ! +500") flotte au-dessus du jou
 
 1. Éléments du Jeu
 
-Le Joueur : Choix entre plusieurs écuries au menu principal (Alpine, McLaren, Ferrari, Red Bull).
+Le Joueur : Choix entre plusieurs écuries au menu principal (les 11 de la grille 2027).
 
 Adversaires (Rival Cars) : Voitures générées aléatoirement qui descendent à une vitesse inférieure à celle du joueur.
 
