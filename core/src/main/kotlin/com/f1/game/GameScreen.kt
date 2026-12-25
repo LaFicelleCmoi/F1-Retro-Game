@@ -5,7 +5,6 @@ import com.badlogic.gdx.Input
 import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.GL20
 import com.badlogic.gdx.graphics.Texture
-import com.badlogic.gdx.graphics.g2d.GlyphLayout
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import kotlin.math.sin
 
@@ -13,14 +12,15 @@ import kotlin.math.sin
 class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(game) {
     private val shapes = ShapeRenderer()
     private val backdrop = RaceBackdrop(shapes)
-    private val layout = GlyphLayout()
+    private val pixelText = PixelText(batch)
     private val playerTexture = Texture(playerTeam.carTexture)
     private val rivalTexture = Texture(rivalTeam.carTexture)
     private val oilTexture = Texture("obstacle.png")
     private val smallCoinTexture = Texture("coin_small.png")
     private val largeCoinTexture = Texture("coin_large.png")
     private val shieldTexture = Texture("shield.png")
-    private val crashPanel = CrashPanel(batch, shapes, largeCoinTexture)
+    private val crashPanel = CrashPanel(batch, shapes, pixelText, largeCoinTexture)
+    private val hud = RaceHud(batch, shapes, pixelText, largeCoinTexture)
     private val debrisTexture = Texture("debris.png")
     private val tyreTexture = Texture("tyre.png")
     private val bossTexture = Texture("boss.png")
@@ -131,11 +131,6 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
             else -> Unit
         }
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        // Bandeau sombre derrière le score, pour qu'il reste lisible.
-        if (world.state != GameWorld.State.CRASHED) {
-            shapes.setColor(0f, 0f, 0f, 0.5f)
-            shapes.rect(0f, World.HEIGHT - 105, World.WIDTH, 105f)
-        }
         if (world.player.hasShield) {
             shapes.setColor(0.2f, 0.7f, 1f, 0.3f)
             shapes.ellipse(world.player.x - 22, world.player.y - 14, 94f, 128f)
@@ -145,35 +140,26 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
                 shapes.setColor(1f, 0.1f, 0.1f, 0.3f)
                 shapes.rect(boss.x, 0f, boss.width, boss.y)
             }
-            drawGauge(boss.remaining / Boss.FIGHT_DURATION, 1f, 0.15f, 0.15f)
         }
-        world.events.active?.let { drawGauge(world.events.remaining / it.duration, 1f, 0.76f, 0.1f) }
+        if (world.state != GameWorld.State.CRASHED) hud.drawShapes(world)
         shapes.end()
         Gdx.gl.glDisable(GL20.GL_BLEND)
     }
 
-    /** Barre de temps restant, en haut à droite. */
-    private fun drawGauge(fraction: Float, red: Float, green: Float, blue: Float) {
-        shapes.setColor(0f, 0f, 0f, 0.6f)
-        shapes.rect(World.WIDTH - 190, World.HEIGHT - 58, 170f, 10f)
-        shapes.setColor(red, green, blue, 1f)
-        shapes.rect(World.WIDTH - 190, World.HEIGHT - 58, 170f * fraction, 10f)
-    }
-
     private fun drawTexts() {
         batch.begin()
-        text("Score: ${world.score.toInt()}", 20f, World.HEIGHT - 20, Color.YELLOW)
-        text("Highscore: ${world.highScore}", 20f, World.HEIGHT - 50, Color.YELLOW)
-        text("Pieces: ${settings.coins + world.coins - savedCoins}", 20f, World.HEIGHT - 80, Color.GOLD)
-
-        val status = world.boss?.let { "BOSS NIVEAU ${it.level}" } ?: world.events.active?.label
-        if (status != null) text(status, World.WIDTH - 190, World.HEIGHT - 25, Color.WHITE, scale = 1f)
-
-        if (world.announcementTimer > 0f) centeredText(world.announcement, CENTER_Y + 150, Color.ORANGE, scale = 2f)
+        hud.drawContent(world, coins = settings.coins + world.coins - savedCoins)
+        if (world.announcementTimer > 0f) {
+            // Taille réduite si l'annonce est trop longue pour l'écran.
+            val scale = (World.WIDTH - 40) / pixelText.widthOf(world.announcement, 1f)
+            pixelText.centered(world.announcement, World.HEIGHT / 2f + 150, Palette.GOLD, scale.coerceAtMost(4f))
+        }
         if (world.bonusTimer > 0f) {
             val rise = (GameWorld.BONUS_DURATION - world.bonusTimer) * 50
-            val message = "DEPASSEMENT RISQUE ! +${world.riskyBonus}"
-            text(message, world.player.x - 90, world.player.y + 150 + rise, Color.CYAN, scale = 1f)
+            val message = "DÉPASSEMENT RISQUÉ ! +${world.riskyBonus}"
+            val halfWidth = pixelText.widthOf(message, 2f) / 2
+            val center = world.player.centerX.coerceIn(halfWidth + 10, World.WIDTH - halfWidth - 10)
+            pixelText.centered(message, world.player.y + 150 + rise, Palette.CYAN, 2f, center)
         }
         batch.end()
     }
@@ -190,26 +176,10 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
     private fun draw(entity: Entity, texture: Texture) =
         batch.draw(texture, entity.x, entity.y, entity.width, entity.height)
 
-    private fun text(value: String, x: Float, y: Float, color: Color, scale: Float = 1.2f) {
-        font.color = color
-        font.data.setScale(scale)
-        font.draw(batch, value, x, y)
-    }
-
-    /** Texte centré, réduit s'il dépasse la largeur de l'écran. */
-    private fun centeredText(value: String, y: Float, color: Color, scale: Float = 1.2f) {
-        font.data.setScale(scale)
-        layout.setText(font, value)
-        val fitted = scale * ((World.WIDTH - 40) / layout.width).coerceAtMost(1f)
-        font.data.setScale(fitted)
-        layout.setText(font, value)
-        text(value, (World.WIDTH - layout.width) / 2, y, color, fitted)
-    }
-
     override fun dispose() {
         super.dispose()
         shapes.dispose()
-        crashPanel.dispose()
+        pixelText.dispose()
         listOf(
             playerTexture, rivalTexture, oilTexture, smallCoinTexture, largeCoinTexture,
             shieldTexture, debrisTexture, tyreTexture, bossTexture, safetyCarTexture,
@@ -219,7 +189,6 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
 
     private companion object {
         const val CENTER_X = World.WIDTH / 2f
-        const val CENTER_Y = World.HEIGHT / 2f
         const val MAX_STEP = 0.05f
     }
 }
