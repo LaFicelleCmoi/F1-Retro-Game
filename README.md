@@ -67,9 +67,9 @@ cd F1-Retro-Game
 |---|---|---|
 | Choisir sa voiture | `←` / `→` | Clic sur les flèches |
 | Choisir l'adversaire | `↑` / `↓` | Clic sur la carte adverse |
-| Débloquer la voiture affichée | `Espace` ou `Entrée` | Clic sur « Confirm » |
+| Débloquer la voiture affichée | `Espace` ou `Entrée` | Clic sur le bouton principal |
 | Ouvrir les options | `O` | Clic sur « Options » |
-| Lancer la course | `Espace` ou `Entrée` | Clic sur « Confirm » |
+| Lancer la course | `Espace` ou `Entrée` | Clic sur le bouton principal |
 
 ### En course
 
@@ -154,7 +154,7 @@ Les fichiers sont créés dans `lwjgl3/build/libs/`.
 Pour lancer le jeu :
 
 ```bash
-java -jar lwjgl3/build/libs/my-f1-game-1.2.1.jar
+java -jar lwjgl3/build/libs/my-f1-game-1.2.2.jar
 ```
 
 Pour un JAR allégé, le nom du fichier se termine par `-mac`, `-win` ou `-linux`.
@@ -189,7 +189,7 @@ Principales classes de `core` :
 | `Boss` | Déplacements et attaques du boss |
 | `GameScreen`, `RaceBackdrop` | Affichage de la course et lecture des touches |
 | `RaceHud`, `CrashPanel` | Bandeau de score et panneau de fin de course |
-| `PixelText` | Écriture avec la police pixel |
+| `PixelText`, `PixelUi` | Police pixel, boutons, panneaux et jauges |
 | `MainMenuScreen` | Choix des voitures |
 | `OptionsScreen` | Affichage et touches |
 | `BaseScreen` | Outils communs aux écrans : caméra, texte, souris |
