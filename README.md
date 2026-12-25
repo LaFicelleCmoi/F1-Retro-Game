@@ -1,10 +1,11 @@
 # F1 Retro Racer
 
-Jeu de course d'arcade 2D en vue de dessus, développé en Java avec [libGDX](https://libgdx.com/).
+Jeu de course d'arcade 2D en vue de dessus, développé en Kotlin avec [libGDX](https://libgdx.com/).
 
 Le principe : survivre le plus longtemps possible sur une piste sans fin, en esquivant le trafic et les flaques d'huile. Frôler un adversaire rapporte un bonus, le percuter met fin à la partie.
 
-![Java](https://img.shields.io/badge/Java-17-orange)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-7F52FF)
+![JDK](https://img.shields.io/badge/JDK-17-orange)
 ![libGDX](https://img.shields.io/badge/libGDX-1.14.0-red)
 ![Gradle](https://img.shields.io/badge/Gradle-8.14.3-02303A)
 
@@ -104,7 +105,7 @@ Pour un JAR allégé, le nom du fichier se termine par `-mac`, `-win` ou `-linux
 
 ## Tests
 
-Les tests unitaires utilisent JUnit 5 et Mockito :
+Les tests unitaires utilisent JUnit 5. Ils couvrent les règles de la course sans ouvrir de fenêtre :
 
 ```bash
 ./gradlew core:test
@@ -125,11 +126,14 @@ Principales classes de `core` :
 | Classe | Rôle |
 |---|---|
 | `F1Game` | Point d'entrée, ouvre le menu principal |
+| `GameWorld` | Règles de la course : départ, score, apparitions, collisions |
+| `GameScreen` | Affichage de la course et lecture des touches |
 | `MainMenuScreen` | Choix des voitures |
 | `OptionsScreen` | Affichage et touches |
-| `GameScreen` | Déroulement de la course, score et rendu |
-| `Entity`, `Vehicle` | Bases communes : position, taille et zone de collision |
-| `PlayerF1`, `RivalCar`, `Obstacle` | Éléments présents sur la piste |
+| `BaseScreen` | Outils communs aux écrans : caméra, texte, souris |
+| `Settings` | Réglages et meilleur score enregistrés |
+| `Team` | Écuries et images associées |
+| `PlayerF1`, `RivalCar`, `Obstacle` | Éléments présents sur la piste (`Entities.kt`) |
 
 ## Problèmes connus
 
