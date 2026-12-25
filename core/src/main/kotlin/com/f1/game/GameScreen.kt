@@ -20,6 +20,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
     private val smallCoinTexture = Texture("coin_small.png")
     private val largeCoinTexture = Texture("coin_large.png")
     private val shieldTexture = Texture("shield.png")
+    private val crashPanel = CrashPanel(batch, shapes, largeCoinTexture)
     private val debrisTexture = Texture("debris.png")
     private val tyreTexture = Texture("tyre.png")
     private val bossTexture = Texture("boss.png")
@@ -39,12 +40,14 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
 
     override fun render(delta: Float) {
         if (world.state == GameWorld.State.CRASHED) {
-            if (isAnyKeyJustPressed(Input.Keys.BACKSPACE, Input.Keys.ESCAPE)) {
+            val click = clickPosition()
+            if (isAnyKeyJustPressed(Input.Keys.BACKSPACE, Input.Keys.ESCAPE) || crashPanel.isMenuClicked(click)) {
                 navigateTo(MainMenuScreen(game))
                 return
             }
-            if (isAnyKeyJustPressed(Input.Keys.R)) {
+            if (isAnyKeyJustPressed(Input.Keys.R) || crashPanel.isReplayClicked(click)) {
                 world.restart()
+                crashPanel.restartAnimation()
                 savedCoins = 0
             }
         }
@@ -60,8 +63,11 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         backdrop.drawRoad(world.road, settings.brightness)
         drawRace()
         drawEffects()
-        drawTexts()
-        if (world.state == GameWorld.State.CRASHED) drawGameOver()
+        if (world.state == GameWorld.State.CRASHED) {
+            crashPanel.draw(step, crashResult(), pointerPosition())
+        } else {
+            drawTexts()
+        }
     }
 
     /** Appelé aussi à la fermeture du jeu : les pièces de la course en cours ne sont pas perdues. */
@@ -126,8 +132,10 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         }
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         // Bandeau sombre derrière le score, pour qu'il reste lisible.
-        shapes.setColor(0f, 0f, 0f, 0.5f)
-        shapes.rect(0f, World.HEIGHT - 105, World.WIDTH, 105f)
+        if (world.state != GameWorld.State.CRASHED) {
+            shapes.setColor(0f, 0f, 0f, 0.5f)
+            shapes.rect(0f, World.HEIGHT - 105, World.WIDTH, 105f)
+        }
         if (world.player.hasShield) {
             shapes.setColor(0.2f, 0.7f, 1f, 0.3f)
             shapes.ellipse(world.player.x - 22, world.player.y - 14, 94f, 128f)
@@ -161,8 +169,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         val status = world.boss?.let { "BOSS NIVEAU ${it.level}" } ?: world.events.active?.label
         if (status != null) text(status, World.WIDTH - 190, World.HEIGHT - 25, Color.WHITE, scale = 1f)
 
-        val isRacing = world.state != GameWorld.State.CRASHED
-        if (isRacing && world.announcementTimer > 0f) centeredText(world.announcement, CENTER_Y + 150, Color.ORANGE, scale = 2f)
+        if (world.announcementTimer > 0f) centeredText(world.announcement, CENTER_Y + 150, Color.ORANGE, scale = 2f)
         if (world.bonusTimer > 0f) {
             val rise = (GameWorld.BONUS_DURATION - world.bonusTimer) * 50
             val message = "DEPASSEMENT RISQUE ! +${world.riskyBonus}"
@@ -171,23 +178,14 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         batch.end()
     }
 
-    private fun drawGameOver() {
-        Gdx.gl.glEnable(GL20.GL_BLEND)
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA)
-        shapes.begin(ShapeRenderer.ShapeType.Filled)
-        shapes.setColor(0f, 0f, 0f, 0.75f)
-        shapes.rect(0f, 0f, World.WIDTH, World.HEIGHT)
-        shapes.end()
-        Gdx.gl.glDisable(GL20.GL_BLEND)
-
-        batch.begin()
-        centeredText("CRASH !", CENTER_Y + 100, Color.RED, scale = 3f)
-        centeredText("Score final : ${world.score.toInt()}", CENTER_Y + 40, Color.WHITE)
-        centeredText("Pieces gagnees : ${world.coins}", CENTER_Y + 10, Color.GOLD)
-        centeredText("[ R ] - Rejouer", CENTER_Y - 40, Color.WHITE)
-        centeredText("[ ECHAP ] - Retour Menu", CENTER_Y - 80, Color.WHITE)
-        batch.end()
-    }
+    private fun crashResult() = CrashResult(
+        score = world.score.toInt(),
+        record = world.highScore,
+        isNewRecord = world.isNewRecord,
+        coins = world.coins,
+        totalCoins = settings.coins,
+        nextTeam = settings.nextLockedTeam(),
+    )
 
     private fun draw(entity: Entity, texture: Texture) =
         batch.draw(texture, entity.x, entity.y, entity.width, entity.height)
@@ -211,6 +209,7 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
     override fun dispose() {
         super.dispose()
         shapes.dispose()
+        crashPanel.dispose()
         listOf(
             playerTexture, rivalTexture, oilTexture, smallCoinTexture, largeCoinTexture,
             shieldTexture, debrisTexture, tyreTexture, bossTexture, safetyCarTexture,
