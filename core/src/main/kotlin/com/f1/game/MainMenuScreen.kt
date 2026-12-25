@@ -13,8 +13,9 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
     private val coin = Texture("coin_large.png")
     private val cards = Team.entries.associateWith { Texture(it.cardTexture) }
 
-    private var playerTeam = Team.ALPINE
-    private var rivalTeam = Team.MCLAREN
+    /** Voiture affichée. Elle est mémorisée au départ d'une course, à l'achat ou en ouvrant les options. */
+    private var playerTeam = game.settings.playerTeam
+    private var rivalTeam = game.settings.rivalTeam
 
     private val isUnlocked: Boolean get() = settings.isUnlocked(playerTeam)
     private val isAffordable: Boolean get() = settings.coins >= playerTeam.price
@@ -24,16 +25,19 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
         fun clicked(area: Rectangle) = click != null && area.contains(click)
 
         if (isAnyKeyJustPressed(Input.Keys.O) || clicked(OPTIONS_BUTTON)) {
+            rememberPlayer()
             navigateTo(OptionsScreen(game))
             return
         }
         if (isAnyKeyJustPressed(Input.Keys.ENTER, Input.Keys.SPACE) || clicked(MAIN_BUTTON)) {
             if (isUnlocked) {
+                rememberPlayer()
                 navigateTo(GameScreen(game, playerTeam, rivalTeam))
                 return
             }
             // Un premier appui achète la voiture, le suivant lance la course.
             settings.unlock(playerTeam)
+            rememberPlayer()
         }
 
         if (isAnyKeyJustPressed(Input.Keys.LEFT, Input.Keys.Q) || clicked(PLAYER_PREVIOUS)) {
@@ -43,10 +47,10 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
             playerTeam = playerTeam.next()
         }
         if (isAnyKeyJustPressed(Input.Keys.UP, Input.Keys.Z) || clicked(RIVAL_PREVIOUS)) {
-            rivalTeam = rivalTeam.previous()
+            selectRival(rivalTeam.previous())
         }
         if (isAnyKeyJustPressed(Input.Keys.DOWN, Input.Keys.S) || clicked(RIVAL_NEXT) || clicked(RIVAL_FRAME)) {
-            rivalTeam = rivalTeam.next()
+            selectRival(rivalTeam.next())
         }
 
         clear(0.08f, 0.08f, 0.13f)
@@ -55,6 +59,15 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
         batch.begin()
         drawContent()
         batch.end()
+    }
+
+    private fun rememberPlayer() {
+        if (isUnlocked) settings.playerTeam = playerTeam
+    }
+
+    private fun selectRival(team: Team) {
+        rivalTeam = team
+        settings.rivalTeam = team
     }
 
     private fun drawPanels(pointer: Vector2) {
