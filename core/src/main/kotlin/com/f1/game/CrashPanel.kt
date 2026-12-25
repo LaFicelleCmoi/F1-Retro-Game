@@ -24,6 +24,7 @@ class CrashResult(
 class CrashPanel(
     private val batch: SpriteBatch,
     private val shapes: ShapeRenderer,
+    private val ui: PixelUi,
     private val text: PixelText,
     private val coinTexture: Texture,
 ) {
@@ -57,24 +58,11 @@ class CrashPanel(
         shapes.setColor(0f, 0f, 0f, 0.65f * progress)
         shapes.rect(0f, 0f, World.WIDTH, World.HEIGHT)
 
-        box(PANEL, slide, Palette.BORDER, Palette.PANEL, 4f)
-        // Vibreur de circuit en haut du panneau.
-        repeat(KERB_COUNT) {
-            shapes.color = if (it % 2 == 0) Palette.RED else Color.WHITE
-            val width = PANEL.width / KERB_COUNT
-            shapes.rect(PANEL.x + it * width, PANEL.y + PANEL.height - 12 + slide, width, 12f)
-        }
-
-        result.nextTeam?.let {
-            val filled = (result.totalCoins.toFloat() / it.price).coerceAtMost(1f)
-            shapes.color = Color.BLACK
-            shapes.rect(GAUGE.x, GAUGE.y + slide, GAUGE.width, GAUGE.height)
-            shapes.color = Palette.GOLD
-            shapes.rect(GAUGE.x + 3, GAUGE.y + 3 + slide, (GAUGE.width - 6) * filled, GAUGE.height - 6)
-        }
-
-        button(REPLAY_BUTTON, GREEN, pointer, slide)
-        button(MENU_BUTTON, GREY, pointer, slide)
+        ui.box(PANEL, Palette.BORDER, Palette.PANEL, slide)
+        ui.kerb(PANEL.x, PANEL.y + PANEL.height - 12 + slide, PANEL.width, 12f, 16)
+        result.nextTeam?.let { ui.gauge(GAUGE, result.totalCoins.toFloat() / it.price, Palette.GOLD, slide) }
+        ui.button(REPLAY_BUTTON, Palette.GREEN, pointer, slide)
+        ui.button(MENU_BUTTON, Palette.GREY, pointer, slide)
     }
 
     private fun drawContent(result: CrashResult, slide: Float) {
@@ -107,38 +95,18 @@ class CrashPanel(
         label(MENU_BUTTON, "MENU", "TOUCHE ÉCHAP", slide)
     }
 
-    private fun button(area: Rectangle, color: Color, pointer: Vector2, slide: Float) {
-        val fill = if (area.contains(pointer)) color.cpy().lerp(Color.WHITE, 0.2f) else color
-        box(area, slide, Color.BLACK, fill, 4f)
-        // Ombre basse, pour l'effet de relief des boutons du menu.
-        shapes.setColor(0f, 0f, 0f, 0.25f)
-        shapes.rect(area.x + 4, area.y + 4 + slide, area.width - 8, 6f)
-    }
-
-    private fun box(area: Rectangle, slide: Float, border: Color, fill: Color, thickness: Float) {
-        shapes.color = border
-        shapes.rect(area.x, area.y + slide, area.width, area.height)
-        shapes.color = fill
-        shapes.rect(area.x + thickness, area.y + thickness + slide, area.width - 2 * thickness, area.height - 2 * thickness)
-    }
-
     private fun label(area: Rectangle, title: String, hint: String, slide: Float) {
-        val center = area.x + area.width / 2
-        text.centered(title, area.y + area.height - 16 + slide, Color.WHITE, 3f, center)
-        text.centered(hint, area.y - 10 + slide, Palette.MUTED, 1.5f, center)
+        ui.buttonLabel(area, title, 3f, slide)
+        text.centered(hint, area.y - 10 + slide, Palette.MUTED, 1.5f, area.x + area.width / 2)
     }
 
     private companion object {
         const val SLIDE_DURATION = 0.3f
         const val SLIDE_HEIGHT = 500f
-        const val KERB_COUNT = 16
 
         val PANEL = Rectangle(40f, 170f, 400f, 470f)
         val GAUGE = Rectangle(70f, 300f, 340f, 18f)
         val REPLAY_BUTTON = Rectangle(64f, 216f, 170f, 56f)
         val MENU_BUTTON = Rectangle(246f, 216f, 170f, 56f)
-
-        val GREEN = Color(0.15f, 0.62f, 0.27f, 1f)
-        val GREY = Color(0.32f, 0.34f, 0.46f, 1f)
     }
 }
