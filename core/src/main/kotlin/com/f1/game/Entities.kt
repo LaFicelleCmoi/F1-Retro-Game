@@ -8,7 +8,7 @@ interface Collidable {
     fun isCollidingWith(other: Collidable): Boolean = hitbox.overlaps(other.hitbox)
 }
 
-/** Élément présent sur la piste. Sa zone de collision porte sa position et sa taille. */
+/** Élément présent à l'écran. Sa zone de collision porte sa position et sa taille. */
 abstract class Entity(x: Float, y: Float, width: Float, height: Float) : Collidable {
     final override val hitbox = Rectangle(x, y, width, height)
 
@@ -16,34 +16,53 @@ abstract class Entity(x: Float, y: Float, width: Float, height: Float) : Collida
     val y: Float get() = hitbox.y
     val width: Float get() = hitbox.width
     val height: Float get() = hitbox.height
+    val centerX: Float get() = x + width / 2f
 
     fun setPosition(x: Float, y: Float) {
         hitbox.setPosition(x, y)
     }
 }
 
-abstract class Vehicle(x: Float, y: Float, val speed: Float) : Entity(x, y, WIDTH, HEIGHT) {
-    companion object {
-        const val WIDTH = 50f
-        const val HEIGHT = 100f
+/** Élément qui suit la piste dans les virages, à [offset] de son centre. */
+abstract class RoadEntity(val offset: Float, y: Float, width: Float, height: Float) :
+    Entity(World.WIDTH / 2f + offset - width / 2f, y, width, height) {
+
+    fun moveDown(length: Float, road: Road) {
+        val newY = y - length
+        setPosition(road.centerAt(newY) + offset - width / 2f, newY)
     }
 }
 
-class PlayerF1(x: Float, y: Float) : Vehicle(x, y, speed = 400f) {
-    fun update(delta: Float, input: PlayerInput) {
-        if (input.left) setPosition((x - speed * delta).coerceAtLeast(0f), y)
-        if (input.right) setPosition((x + speed * delta).coerceAtMost(World.WIDTH - width), y)
-    }
-}
-
-class RivalCar(x: Float, y: Float, speed: Float = 200f) : Vehicle(x, y, speed) {
+class RivalCar(offset: Float, y: Float) : RoadEntity(offset, y, CAR_WIDTH, CAR_HEIGHT) {
     /** Vrai une fois que le joueur a dépassé cette voiture. */
     var isScored = false
-
-    fun scroll(roadSpeed: Float, delta: Float) =
-        setPosition(x, y - (speed + roadSpeed - GameWorld.NORMAL_SPEED) * delta)
 }
 
-class Obstacle(x: Float, y: Float) : Entity(x, y, 40f, 40f) {
-    fun scroll(roadSpeed: Float, delta: Float) = setPosition(x, y - roadSpeed * delta)
+class Debris(offset: Float, y: Float) : RoadEntity(offset, y, 40f, 40f)
+
+class OilSlick(offset: Float, y: Float) : RoadEntity(offset, y, 60f, 34f) {
+    /** Vrai une fois que le joueur a glissé dessus. */
+    var isUsed = false
 }
+
+class Coin(offset: Float, y: Float, val value: Int) :
+    RoadEntity(offset, y, if (value == LARGE) 38f else 26f, if (value == LARGE) 38f else 26f) {
+    companion object {
+        const val SMALL = 5
+        const val LARGE = 10
+    }
+}
+
+class ShieldPickup(offset: Float, y: Float) : RoadEntity(offset, y, 40f, 44f)
+
+/** Pneu lancé par le boss, qui dérive latéralement. */
+class Tyre(x: Float, y: Float, val driftSpeed: Float) : Entity(x, y, 34f, 34f) {
+    fun update(delta: Float) = setPosition(x + driftSpeed * delta, y - FALL_SPEED * delta)
+
+    companion object {
+        const val FALL_SPEED = 420f
+    }
+}
+
+const val CAR_WIDTH = 50f
+const val CAR_HEIGHT = 100f
