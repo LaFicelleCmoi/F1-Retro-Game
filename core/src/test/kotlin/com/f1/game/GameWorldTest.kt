@@ -43,6 +43,20 @@ class GameWorldTest {
     }
 
     @Test
+    fun `la barriere arrete la voiture dans l'herbe, meme dans les virages`() {
+        val world = racingWorld()
+        var wasOnGrass = false
+        repeat(1000) {
+            world.player.hasShield = true
+            world.update(0.02f, PlayerInput(left = it % 200 < 100, right = it % 200 >= 100))
+            val offset = world.player.centerX - world.road.centerAt(100f)
+            assertTrue(kotlin.math.abs(offset) <= Road.BARRIER - CAR_WIDTH / 2 + 0.1f)
+            wasOnGrass = wasOnGrass || world.isOffRoad
+        }
+        assertTrue(wasOnGrass)
+    }
+
+    @Test
     fun `froler un rival donne le bonus une seule fois`() {
         val world = racingWorld()
         world.spawner.rivals += RivalCar(60f, world.player.y + 1f)
