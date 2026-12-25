@@ -123,6 +123,7 @@ class GameWorldTest {
         assertEquals(State.CRASHED, world.state)
         assertEquals(4, world.highScore)
         assertEquals(4, saved)
+        assertTrue(world.isNewRecord)
     }
 
     @Test
@@ -136,6 +137,7 @@ class GameWorldTest {
         assertEquals(State.CRASHED, world.state)
         assertEquals(1000, world.highScore)
         assertNull(saved)
+        assertFalse(world.isNewRecord)
     }
 
     /** Fait avancer la course en gardant le joueur en vie. */
