@@ -47,6 +47,9 @@ class Settings(private val prefs: Preferences) {
         return true
     }
 
+    /** Voiture la moins chère encore à débloquer. */
+    fun nextLockedTeam(): Team? = Team.entries.filterNot(::isUnlocked).minByOrNull { it.price }
+
     private fun unlockKey(team: Team) = "unlocked_${team.name}"
 
     private inline fun save(change: Preferences.() -> Unit) {
