@@ -32,6 +32,10 @@ class GameWorld(
     var coins = 0
         private set
 
+    /** Distance parcourue par les adversaires depuis le départ : fait tourner leurs roues. */
+    var rivalDistance = 0f
+        private set
+
     /** Nombre de feux allumés, puis [GREEN_LIGHT_PHASE] au feu vert. */
     var startPhase = 0
         private set
@@ -79,6 +83,7 @@ class GameWorld(
 
     fun restart() {
         road.reset()
+        rivalDistance = 0f
         spawner.reset()
         events.reset()
         player.reset(PLAYER_START_X, PLAYER_START_Y)
@@ -123,6 +128,7 @@ class GameWorld(
         player.update(delta, input, isWet = event == RandomEvent.RAIN)
         score += speed / 100f * delta
         road.advance(roadLength)
+        rivalDistance += roadLength - trafficLength
         val center = road.centerAt(player.y + player.height / 2f)
         player.keepBetween(center - Road.BARRIER, center + Road.BARRIER)
         if (isGantryVisible) gantryY -= roadLength
