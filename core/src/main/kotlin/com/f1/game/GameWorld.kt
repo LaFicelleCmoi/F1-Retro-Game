@@ -6,6 +6,7 @@ import kotlin.random.Random
 /** Règles de la course. Ne dépend ni de l'affichage ni du clavier, donc testable sans fenêtre. */
 class GameWorld(
     highScore: Int = 0,
+    private val stats: CarStats = CarStats(),
     private val random: Random = Random.Default,
     private val onNewHighScore: (Int) -> Unit = {},
 ) {
@@ -14,7 +15,7 @@ class GameWorld(
     val road = Road(random)
     val spawner = Spawner(road, random)
     val events = EventDirector(random)
-    val player = PlayerF1(PLAYER_START_X, PLAYER_START_Y)
+    val player = PlayerF1(PLAYER_START_X, PLAYER_START_Y, stats)
     val tyres = mutableListOf<Tyre>()
     var boss: Boss? = null
         private set
@@ -57,6 +58,8 @@ class GameWorld(
     val isGantryVisible: Boolean get() = gantryY > OFF_SCREEN_GANTRY_Y
     val isOffRoad: Boolean get() = road.isOffRoad(player.centerX, player.y + player.height / 2f)
 
+    /** Vitesse actuelle : elle monte peu à peu selon l'accélération de la voiture. */
+    private var speed = 0f
     private var startTimer = 0f
     private var bossTimer = 0f
     private var nextBossLevel = 1
@@ -84,6 +87,7 @@ class GameWorld(
     fun restart() {
         road.reset()
         rivalDistance = 0f
+        speed = 0f
         spawner.reset()
         events.reset()
         player.reset(PLAYER_START_X, PLAYER_START_Y)
@@ -121,14 +125,15 @@ class GameWorld(
     private fun updateRace(delta: Float, input: PlayerInput) {
         updateEvents(delta)
         val event = events.active
-        val speed = roadSpeed(input, event)
+        // Ralentir est immédiat, accélérer prend du temps.
+        speed = (speed + stats.accelerationRate * delta).coerceAtMost(targetSpeed(input, event))
         val roadLength = speed * delta
         val trafficLength = (speed - RIVAL_SPEED).coerceAtLeast(MIN_TRAFFIC_SPEED) * delta
 
         player.update(delta, input, isWet = event == RandomEvent.RAIN)
         score += speed / 100f * delta
         road.advance(roadLength)
-        rivalDistance += roadLength - trafficLength
+        rivalDistance += (roadLength - trafficLength).coerceAtLeast(0f)
         val center = road.centerAt(player.y + player.height / 2f)
         player.keepBetween(center - Road.BARRIER, center + Road.BARRIER)
         if (isGantryVisible) gantryY -= roadLength
@@ -151,13 +156,13 @@ class GameWorld(
         checkHits()
     }
 
-    private fun roadSpeed(input: PlayerInput, event: RandomEvent?): Float {
-        val speed = when {
+    private fun targetSpeed(input: PlayerInput, event: RandomEvent?): Float {
+        val target = when {
             event == RandomEvent.SAFETY_CAR -> SAFETY_CAR_SPEED
-            input.boost && !isOffRoad -> BOOST_SPEED
-            else -> NORMAL_SPEED
+            input.boost && !isOffRoad -> BOOST_SPEED * stats.speedFactor
+            else -> NORMAL_SPEED * stats.speedFactor
         }
-        return if (isOffRoad) speed * GRASS_FACTOR else speed
+        return if (isOffRoad) target * GRASS_FACTOR else target
     }
 
     private fun updateEvents(delta: Float) {
