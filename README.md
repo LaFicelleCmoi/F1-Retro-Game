@@ -41,6 +41,7 @@ Le principe : survivre le plus longtemps possible sur une piste sans fin, en esq
 - **Pièces et déblocage** : les pièces ramassées servent à débloquer 7 des 11 voitures.
 - **Bouclier** : il absorbe un choc, puis disparaît.
 - **Virages** : la piste serpente entre deux barrières, et rouler dans l'herbe ralentit la voiture.
+- **Roues animées** : les pneus tournent plus ou moins vite selon la vitesse de chaque voiture.
 - **Événements aléatoires** : pluie, nuit, voiture de sécurité, pluie de pièces, embouteillage et débris.
 - **Boss évolutif** : il revient plus fort à chaque fois.
 - **Boost** : la piste défile deux fois plus vite et le score augmente d'autant.
@@ -188,6 +189,7 @@ Principales classes de `core` :
 | `EventDirector` | Événements aléatoires (`RandomEvent.kt`) |
 | `Boss` | Déplacements et attaques du boss |
 | `GameScreen`, `RaceBackdrop` | Affichage de la course et lecture des touches |
+| `WheelAnimation` | Rotation des roues des voitures |
 | `Scenery`, `NightLights` | Décor au bord de la piste et éclairage de nuit |
 | `RaceHud`, `StartGantry`, `CrashPanel` | Bandeau de score, feux de départ et panneau de fin de course |
 | `PixelText`, `PixelUi` | Police pixel, boutons, panneaux et jauges |
