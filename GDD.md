@@ -55,7 +55,7 @@ Un feedback visuel textuel ("DEPASSEMENT RISQUE ! +500") flotte au-dessus du jou
 
 1. Éléments du Jeu
 
-Le Joueur : Choix entre plusieurs écuries au menu principal (les 11 de la grille 2027).
+Le Joueur : Choix entre plusieurs écuries au menu principal (les 11 de la grille 2027). Chaque voiture a sa vitesse, sa tenue de route et son accélération, notées de 1 à 5.
 
 Adversaires (Rival Cars) : Voitures générées aléatoirement qui descendent à une vitesse inférieure à celle du joueur.
 
@@ -71,7 +71,7 @@ Boss évolutif : une F1 noire à laquelle il faut survivre 15 secondes. À chaqu
 
 1. Interface et Expérience Utilisateur (UI/UX)
 
-Menu Principal : Menu carrousel permettant de sélectionner l'apparence de sa voiture et celle des adversaires principaux. Fenêtre "Responsive" s'adaptant à toutes les résolutions via un système de Caméra/Viewport.
+Menu Principal : Menu carrousel permettant de sélectionner sa voiture, avec ses qualités, et l'apparence des adversaires principaux. Fenêtre "Responsive" s'adaptant à toutes les résolutions via un système de Caméra/Viewport.
 
 Séquence de Départ : Procédure d'immersion avec un portique de feux (matrice 5x4). 5 feux rouges s'allument progressivement, suivis des feux verts marquant le début du scrolling.
 
