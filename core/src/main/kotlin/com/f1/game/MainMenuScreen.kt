@@ -59,6 +59,7 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
         batch.begin()
         drawContent()
         batch.end()
+        drawShapes { drawStatGauges() }
     }
 
     private fun rememberPlayer() {
@@ -120,6 +121,7 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
 
         text.centered("VOTRE VOITURE", PLAYER_PANEL.y + PLAYER_PANEL.height - 13, Palette.CYAN, 2f)
         drawCard(playerTeam, PLAYER_FRAME, isDark = !isUnlocked)
+        STATS.forEachIndexed { row, (label, _) -> text.left(label, STATS_X, statTop(row), Color.WHITE, 1.5f) }
         drawArrows(PLAYER_PREVIOUS, PLAYER_NEXT)
         if (!isUnlocked) drawPrice()
 
@@ -142,6 +144,16 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
         batch.draw(cards.getValue(team), frame.x + 4, frame.y + 4, frame.width - 8, frame.height - 8)
         resetBatchColor()
     }
+
+    /** Une case par niveau, à dessiner par-dessus la carte. */
+    private fun drawStatGauges() = STATS.forEachIndexed { row, (_, level) ->
+        repeat(CarStats.MAX) {
+            val color = if (it < level(playerTeam.stats)) Palette.GOLD else Palette.GREY
+            ui.rect(GAUGES_X + it * 17f, statTop(row) - 10.5f, 14f, 10f, color)
+        }
+    }
+
+    private fun statTop(row: Int) = PLAYER_FRAME.y + PLAYER_FRAME.height - 12f - row * 16f
 
     private fun drawArrows(previous: Rectangle, next: Rectangle) {
         batch.draw(arrowLeft, previous.x + 9, previous.y + 14, previous.width - 20, previous.height - 24)
@@ -172,6 +184,15 @@ class MainMenuScreen(game: F1Game) : BaseScreen(game) {
         val PLAYER_FRAME = Rectangle(90f, 378f, 300f, 222f)
         val PLAYER_PREVIOUS = Rectangle(30f, 460f, 48f, 58f)
         val PLAYER_NEXT = Rectangle(402f, 460f, 48f, 58f)
+
+        /** Qualités de la voiture du joueur, affichées en haut de sa carte. */
+        val STATS = listOf<Pair<String, (CarStats) -> Int>>(
+            "VITESSE" to CarStats::speed,
+            "TENUE DE ROUTE" to CarStats::handling,
+            "ACCÉLÉRATION" to CarStats::acceleration,
+        )
+        val STATS_X = PLAYER_FRAME.x + 14f
+        val GAUGES_X = STATS_X + 134f
 
         val RIVAL_PANEL = Rectangle(16f, 146f, 448f, 182f)
         val RIVAL_FRAME = Rectangle(145f, 156f, 190f, 141f)
