@@ -39,6 +39,7 @@ Le principe : survivre le plus longtemps possible sur une piste sans fin, en esq
 - **Les 11 écuries de la grille 2027** : Alpine, Aston Martin, Audi, Cadillac, Ferrari, Haas, McLaren, Mercedes, Racing Bulls, Red Bull et Williams, pour le joueur comme pour les adversaires.
 - **Dépassement risqué** : un bonus de 500 points pour chaque adversaire frôlé.
 - **Pièces et déblocage** : les pièces ramassées servent à débloquer 7 des 11 voitures.
+- **Voitures différentes** : chacune a sa vitesse, sa tenue de route et son accélération.
 - **Bouclier** : il absorbe un choc, puis disparaît.
 - **Virages** : la piste serpente entre deux barrières, et rouler dans l'herbe ralentit la voiture.
 - **Roues animées** : les pneus tournent plus ou moins vite selon la vitesse de chaque voiture.
@@ -99,19 +100,31 @@ cd F1-Retro-Game
 | Flaque d'huile | Perte de contrôle pendant une seconde |
 | Choc avec une voiture, un débris, un pneu ou le boss | Bouclier perdu, ou fin de la partie |
 
-### Voitures à débloquer
+### Voitures
 
-Alpine, McLaren, Ferrari et Red Bull sont gratuites. Les pièces sont conservées d'une partie à l'autre.
+Chaque voiture a trois qualités, notées de 1 à 5 et affichées sur sa carte au menu. Au niveau 3, elle roule avec les valeurs du tableau ci-dessus.
 
-| Voiture | Prix en pièces |
+| Qualité | Effet par niveau |
 |---|---|
-| Haas | 100 |
-| Racing Bulls | 150 |
-| Williams | 200 |
-| Audi | 250 |
-| Cadillac | 300 |
-| Aston Martin | 400 |
-| Mercedes | 500 |
+| Vitesse | 6 % de vitesse et de points par seconde, avec ou sans boost |
+| Tenue de route | 10 % de vitesse de déplacement latéral, 25 % d'adhérence sous la pluie et sur l'huile |
+| Accélération | 30 % de reprise au départ, avec le boost et en sortant de l'herbe |
+
+Les pièces sont conservées d'une partie à l'autre et débloquent les voitures payantes. Les qualités de l'adversaire choisi ne changent rien à la course.
+
+| Voiture | Vitesse | Tenue de route | Accélération | Prix en pièces |
+|---|---|---|---|---|
+| Alpine | 3 | 3 | 3 | Gratuite |
+| McLaren | 2 | 4 | 3 | Gratuite |
+| Ferrari | 4 | 2 | 3 | Gratuite |
+| Red Bull | 4 | 3 | 2 | Gratuite |
+| Haas | 2 | 3 | 5 | 100 |
+| Racing Bulls | 3 | 5 | 2 | 150 |
+| Williams | 5 | 2 | 4 | 200 |
+| Audi | 3 | 4 | 4 | 250 |
+| Cadillac | 4 | 3 | 5 | 300 |
+| Aston Martin | 4 | 5 | 3 | 400 |
+| Mercedes | 5 | 4 | 4 | 500 |
 
 ### Événements aléatoires
 
@@ -197,7 +210,7 @@ Principales classes de `core` :
 | `OptionsScreen` | Affichage et touches |
 | `BaseScreen` | Outils communs aux écrans : caméra, texte, souris |
 | `Settings` | Réglages, meilleur score, pièces, voitures débloquées et choisies |
-| `Team` | Écuries, images et prix |
+| `Team`, `CarStats` | Écuries, images, prix et qualités des voitures |
 | `PlayerF1` | Conduite du joueur, dérapage et bouclier |
 | `RivalCar`, `Coin`, `OilSlick`… | Éléments présents sur la piste (`Entities.kt`) |
 
