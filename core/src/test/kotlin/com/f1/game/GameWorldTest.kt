@@ -12,7 +12,7 @@ class GameWorldTest {
     private val noInput = PlayerInput()
 
     private fun racingWorld(highScore: Int = 0, onNewHighScore: (Int) -> Unit = {}) =
-        GameWorld(highScore, Random(1), onNewHighScore).apply {
+        GameWorld(highScore, random = Random(1), onNewHighScore = onNewHighScore).apply {
             repeat(GameWorld.GREEN_LIGHT_PHASE) { update(1f, noInput) }
         }
 
@@ -32,10 +32,14 @@ class GameWorldTest {
 
     @Test
     fun `le boost double le score et l'herbe le divise`() {
-        fun score(input: PlayerInput, x: Float? = null) = racingWorld().apply {
+        /** Points gagnés en une demi-seconde, une fois la voiture lancée. */
+        fun score(input: PlayerInput, x: Float? = null) = racingWorld().run {
+            update(1f, input)
             if (x != null) player.setPosition(x, player.y)
+            val before = score
             update(0.5f, input)
-        }.score
+            score - before
+        }
 
         assertEquals(2f, score(noInput))
         assertEquals(4f, score(PlayerInput(boost = true)))
