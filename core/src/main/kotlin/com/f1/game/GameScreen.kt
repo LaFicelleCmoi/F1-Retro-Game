@@ -28,7 +28,7 @@ class GameScreen(game: F1Game, private val playerTeam: Team, private val rivalTe
     private val bossTexture = Texture("boss.png")
     private val safetyCarTexture = Texture("safety_car.png")
 
-    private val world = GameWorld(settings.highScore, onNewHighScore = { settings.highScore = it })
+    private val world = GameWorld(settings.highScore, playerTeam.stats, onNewHighScore = { settings.highScore = it })
 
     /** Pièces de cette course déjà versées dans la cagnotte. */
     private var savedCoins = 0
