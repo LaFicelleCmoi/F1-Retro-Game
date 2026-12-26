@@ -7,7 +7,7 @@ data class PlayerInput(
     val boost: Boolean = false,
 )
 
-class PlayerF1(x: Float, y: Float) : Entity(x, y, CAR_WIDTH, CAR_HEIGHT) {
+class PlayerF1(x: Float, y: Float, private val stats: CarStats = CarStats()) : Entity(x, y, CAR_WIDTH, CAR_HEIGHT) {
     private var lateralSpeed = 0f
     private var slideDirection = 0f
 
@@ -26,12 +26,12 @@ class PlayerF1(x: Float, y: Float) : Entity(x, y, CAR_WIDTH, CAR_HEIGHT) {
 
     fun update(delta: Float, input: PlayerInput, isWet: Boolean) {
         var target = 0f
-        if (input.left) target -= SPEED
-        if (input.right) target += SPEED
+        if (input.left) target -= SPEED * stats.steeringFactor
+        if (input.right) target += SPEED * stats.steeringFactor
 
         lateralSpeed = when {
-            isSliding -> slideDirection * SLIDE_SPEED + target * SLIDE_CONTROL
-            isWet -> lateralSpeed + (target - lateralSpeed) * (WET_GRIP * delta).coerceAtMost(1f)
+            isSliding -> slideDirection * SLIDE_SPEED + target * SLIDE_CONTROL * stats.gripFactor
+            isWet -> lateralSpeed + (target - lateralSpeed) * (WET_GRIP * stats.gripFactor * delta).coerceAtMost(1f)
             else -> target
         }
         setPosition((x + lateralSpeed * delta).coerceIn(0f, World.WIDTH - width), y)
