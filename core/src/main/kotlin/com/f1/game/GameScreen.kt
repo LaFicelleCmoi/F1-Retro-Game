@@ -9,10 +9,11 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer
 import kotlin.math.sin
 
 /** Affiche la course et transmet les touches à [GameWorld], qui applique les règles. */
-class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(game) {
+class GameScreen(game: F1Game, private val playerTeam: Team, private val rivalTeam: Team) : BaseScreen(game) {
     private val backdrop = RaceBackdrop(shapes, view)
     private val scenery = Scenery(batch, view)
     private val night = NightLights(view)
+    private val wheels = WheelAnimation(batch)
     private val playerTexture = Texture(playerTeam.carTexture)
     private val rivalTexture = Texture(rivalTeam.carTexture)
     private val oilTexture = Texture("obstacle.png")
@@ -88,11 +89,11 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         spawner.coins.forEach { draw(it, if (it.value == Coin.LARGE) largeCoinTexture else smallCoinTexture) }
         spawner.shields.forEach { draw(it, shieldTexture) }
         spawner.debris.forEach { draw(it, debrisTexture) }
-        spawner.rivals.forEach { draw(it, rivalTexture) }
+        spawner.rivals.forEach { drawCar(it, rivalTexture, rivalTeam.wheels, world.rivalDistance) }
         if (world.events.active == RandomEvent.SAFETY_CAR) drawSafetyCar()
         drawPlayer()
         world.tyres.forEach { draw(it, tyreTexture) }
-        world.boss?.let { draw(it, bossTexture) }
+        world.boss?.let { drawCar(it, bossTexture, WheelLayout.BOSS, world.road.distance) }
         night.apply(world, batch)
         batch.end()
     }
@@ -106,6 +107,10 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
             playerTexture, player.x, player.y, player.width / 2, player.height / 2, player.width, player.height,
             1f, 1f, angle, 0, 0, playerTexture.width, playerTexture.height, false, false,
         )
+        wheels.draw(
+            playerTeam.wheels, playerTexture, player.x, player.y, player.width, player.height,
+            world.road.distance, settings.brightness, angle,
+        )
     }
 
     /** Entre par le haut au début de l'événement et repart à la fin. */
@@ -113,7 +118,9 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
         val elapsed = RandomEvent.SAFETY_CAR.duration - world.events.remaining
         val visible = minOf(elapsed, world.events.remaining, 1f)
         val y = World.HEIGHT - visible * 230f
-        batch.draw(safetyCarTexture, world.road.centerAt(y) - 27f, y, 54f, 108f)
+        val x = world.road.centerAt(y) - 27f
+        batch.draw(safetyCarTexture, x, y, 54f, 108f)
+        wheels.draw(WheelLayout.SAFETY_CAR, safetyCarTexture, x, y, 54f, 108f, world.road.distance, settings.brightness)
     }
 
     private fun drawEffects() {
@@ -168,10 +175,17 @@ class GameScreen(game: F1Game, playerTeam: Team, rivalTeam: Team) : BaseScreen(g
     private fun draw(entity: Entity, texture: Texture) =
         batch.draw(texture, entity.x, entity.y, entity.width, entity.height)
 
+    /** Dessine une voiture et ses roues, qui ont tourné sur [distance]. */
+    private fun drawCar(car: Entity, texture: Texture, layout: WheelLayout, distance: Float) {
+        draw(car, texture)
+        wheels.draw(layout, texture, car.x, car.y, car.width, car.height, distance, settings.brightness)
+    }
+
     override fun dispose() {
         super.dispose()
         scenery.dispose()
         night.dispose()
+        wheels.dispose()
         listOf(
             playerTexture, rivalTexture, oilTexture, smallCoinTexture, largeCoinTexture,
             shieldTexture, debrisTexture, tyreTexture, bossTexture, safetyCarTexture,
